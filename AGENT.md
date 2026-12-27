@@ -48,9 +48,11 @@ oyun-haberleri/
 │   │   ├── teamStore.ts           # Tarayıcıdaki kayıtlar (localStorage)
 │   │   ├── teamCloud.ts           # Buluttaki ekip işlemleri
 │   │   ├── teamMerge.ts           # İki cihazdaki değişiklikleri birleştirme
-│   │   └── teamSync.ts            # Sürüm denetimli eşitleme
+│   │   ├── teamSync.ts            # Sürüm denetimli eşitleme
+│   │   └── releaseTiming.ts       # Çıkış tarihi, dönem ve çakışma hesabı
 │   ├── data/
-│   │   ├── competitors.ts         # Steam rakip oyun başlangıç veri seti
+│   │   ├── marketDiscoveryGames.ts # Steam verisiyle hazırlanan 35 oyun (tek kaynak)
+│   │   ├── competitors.ts         # Hazır takip listesi ve kayıtlı listelerin yenilenmesi
 │   │   ├── socialTemplates.ts     # TikTok & Instagram hazır video senaryoları ve açıklamalar
 │   │   ├── marketingChannels.ts   # Pazarlama ve tanıtım platformları
 │   │   ├── pitchTemplates.ts      # Yayıncı, basın, Reddit, TikTok şablonları
@@ -64,7 +66,7 @@ oyun-haberleri/
 │   └── main.tsx                   # React kök montajı
 ├── supabase/
 │   └── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
-├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-5 Tamamlandı)
+├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-10 tamamlandı)
 ├── AGENT.md                       # Bu dosya (Devir teslim kılavuzu)
 ├── README.md                      # Proje tanıtım ve çalıştırma rehberi
 └── package.json                   # Bağımlılıklar (vite --open --host)
@@ -99,9 +101,20 @@ oyun-haberleri/
   - ✅ Ek Modül: Steam Festival Takvimi & Blackout indirim uyarısı.
   - ✅ Tüm kodlar Git üzerinde commit edilmiş ve üretim derlemesi (`npm run build`) doğrulanmıştır.
 
-  - ✅ Faz 10 kodu: Supabase Auth ile giriş, yalnızca üyelere açık ekip verisi, kalıcı ve birleştirilen kayıt.
+  - ✅ Faz 10 (28 Aralık 2026, canlıda): Supabase Auth ile giriş, yalnızca üyelere açık ekip verisi, kalıcı ve birleştirilen kayıt. Gerçek Supabase üzerinde denendi.
+  - ✅ Oyun listesi Steam verisiyle yenilendi (28 Aralık 2026): 35 oyun, 10 tanesi hazır takip listesinde.
+
+* **Bilinmesi Gerekenler:**
+  - `main` dalına gönderilen her şey canlı siteye (https://gamenews-teal.vercel.app/) çıkar.
+  - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
+  - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz.
+  - Popülerlik seviyesi Steam takipçi sayısından tahmindir (1 takipçi ≈ 10 istek listesi).
+  - Giriş gerçek e-posta kullanmaz; Supabase içinde "Confirm email" kapalı kalmalıdır ve "şifremi unuttum" özelliği yoktur.
+  - Ücretsiz Supabase projesi uzun süre kullanılmazsa duraklatılabilir. Site "Buluta ulaşılamıyor" derse önce panelden projeyi yeniden başlatın.
+  - Test ve liste yenileme betikleri yalnızca geliştiricinin bilgisayarında, `yerel-araclar/` klasöründedir (kullanımı: `yerel-araclar/OKU.md`).
 
 * **Sonraki Seans İçin Sıradaki Adımlar (Next Tasks):**
-  1. **Faz 10'u canlıya alma (kullanıcı onayıyla):** Supabase projesini açmak, `supabase/guvenli-kurulum.sql` dosyasını çalıştırmak, "Confirm email" ayarını kapatmak, gerçek ortamda denemek, `guvenli-giris` dalını `main`'e almak.
-  2. **Oyun listesini yenileme:** `competitors.ts` ve `marketDiscoveryGames.ts` içindeki tarihi geçmiş oyunları Steam'den doğrulanmış yeni oyunlarla değiştirmek.
-  3. **İsteğe Bağlı:** Steam üzerinden yaklaşan co-op oyunlarını otomatik çekmek.
+  1. **Gerçek telefonda deneme:** Şimdiye kadar yalnızca Chrome içinde telefon genişliğinde denendi.
+  2. **Steam takvimini yenileme:** `steamFestivals.ts` içindeki Cadılar Bayramı ve Sonbahar İndirimi 2026 geçti; sıradaki tarihler Steam üzerinden doğrulanıp eklenmeli.
+  3. **Oyun listesini düzenli yenileme:** Tarihler kendiliğinden güncellenmez.
+  4. **İsteğe bağlı:** Unutulan şifre için çözüm; Steam tarihlerini otomatik çekme.
