@@ -6,6 +6,7 @@ import {
   BookOpen,
   FileDown,
   KeyRound,
+  LogIn,
   LogOut,
   CloudCheck,
   CloudOff,
@@ -29,6 +30,8 @@ interface NavbarProps {
   onlineCount?: number;
   openTeamModal?: () => void;
   onLogout?: () => void;
+  /** Hesapsız kullanım: çıkış yerine giriş gösterilir */
+  isGuest?: boolean;
   openChangePassword?: () => void;
 }
 
@@ -43,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onlineCount = 0,
   openTeamModal,
   onLogout,
+  isGuest = false,
   openChangePassword,
 }) => {
   return (
@@ -174,10 +178,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               className="navbar-icon-btn logout"
               onClick={onLogout}
-              title="Çıkış Yap"
+              title={isGuest ? 'Giriş Yap' : 'Çıkış Yap'}
             >
-              <LogOut size={14} />
-              <span className="btn-hide-mobile">Çıkış</span>
+              {isGuest ? <LogIn size={14} /> : <LogOut size={14} />}
+              <span className="btn-hide-mobile">{isGuest ? 'Giriş Yap' : 'Çıkış'}</span>
             </button>
           )}
         </div>

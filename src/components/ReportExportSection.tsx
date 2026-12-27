@@ -277,11 +277,9 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
         if (parsed.targetDate) setTargetDate(parsed.targetDate);
         if (Array.isArray(parsed.competitors)) {
           setCompetitors(parsed.competitors);
-          localStorage.setItem('game_competitors', JSON.stringify(parsed.competitors));
         }
         if (Array.isArray(parsed.checklist)) {
           setChecklist(parsed.checklist);
-          localStorage.setItem('game_checklist', JSON.stringify(parsed.checklist));
         }
         setBackupStatus('✅ Yedek başarıyla geri yüklendi!');
         setTimeout(() => setBackupStatus(null), 3000);

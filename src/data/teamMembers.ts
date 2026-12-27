@@ -6,7 +6,6 @@ export const initialTeamMembers: TeamMember[] = [
     name: 'Proje & Pazarlama Lideri',
     role: 'Pazarlama & Lansman',
     avatarColor: '#58a6ff', // blue
-    passcode: 'friendslop',
     emailOrDiscord: '@projelideri',
     joinedAt: '2026-11-01',
   },
@@ -15,7 +14,6 @@ export const initialTeamMembers: TeamMember[] = [
     name: 'Baş Oyun Geliştirici',
     role: 'Oynanış & Steamworks',
     avatarColor: '#3fb950', // green
-    passcode: 'friendslop',
     emailOrDiscord: '@gamedev',
     joinedAt: '2026-11-02',
   },
@@ -24,7 +22,6 @@ export const initialTeamMembers: TeamMember[] = [
     name: 'Topluluk Yöneticisi',
     role: 'TikTok & Discord',
     avatarColor: '#d29922', // orange
-    passcode: 'friendslop',
     emailOrDiscord: '@community',
     joinedAt: '2026-11-03',
   },

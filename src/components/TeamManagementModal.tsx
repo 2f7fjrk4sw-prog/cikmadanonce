@@ -13,21 +13,26 @@ import {
   KeyRound,
   Save,
   ArrowRightLeft,
+  CloudUpload,
 } from 'lucide-react';
-import type { TeamMember, OnlineUserPresence, TeamWorkspace } from '../types';
+import type { AppUser, TeamMember, OnlineUserPresence, TeamWorkspace } from '../types';
 
 interface TeamManagementModalProps {
-  isOpen: boolean;
   onClose: () => void;
   teams: TeamWorkspace[];
   activeTeam: TeamWorkspace;
+  /** Giriş yapan kullanıcı; hesapsız kullanımda null */
+  user: AppUser | null;
+  isLoadingTeam: boolean;
   onSwitchTeam: (teamId: string) => void;
   onCreateTeam: (data: { teamName: string; gameTitle: string; targetDate: string }) => Promise<void>;
   onUpdateActiveTeam: (data: { teamName: string; gameTitle: string; targetDate: string }) => Promise<void>;
-  onDeleteTeam: (teamId: string) => void;
+  onDeleteTeam: (teamId: string) => Promise<{ success: boolean; message: string }>;
+  onUploadTeam: (teamId: string) => Promise<void>;
   onJoinTeamByCode: (code: string) => Promise<{ success: boolean; message: string }>;
   teamMembers: TeamMember[];
   setTeamMembers: React.Dispatch<React.SetStateAction<TeamMember[]>>;
+  onRemoveMember: (memberId: string) => Promise<{ success: boolean; message: string }>;
   currentMemberId: string;
   setCurrentMemberId: (id: string) => void;
   onlineUsers?: OnlineUserPresence[];
@@ -54,17 +59,20 @@ const AVATAR_COLORS = [
 ];
 
 export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
-  isOpen,
   onClose,
   teams,
   activeTeam,
+  user,
+  isLoadingTeam,
   onSwitchTeam,
   onCreateTeam,
   onUpdateActiveTeam,
   onDeleteTeam,
+  onUploadTeam,
   onJoinTeamByCode,
   teamMembers,
   setTeamMembers,
+  onRemoveMember,
   currentMemberId,
   setCurrentMemberId,
   onlineUsers = [],
@@ -100,8 +108,6 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
   const [contact, setContact] = useState('');
   const [selectedColor, setSelectedColor] = useState(AVATAR_COLORS[0]);
   const [copiedInvite, setCopiedInvite] = useState(false);
-
-  if (!isOpen) return null;
 
   const handleSaveCurrentTeam = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,17 +172,42 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
     setShowAddMemberForm(false);
   };
 
-  const handleDeleteMember = (id: string) => {
+  const handleDeleteMember = async (id: string) => {
     if (teamMembers.length <= 1) {
       alert('Ekipte en az bir üye kalmalıdır.');
       return;
     }
     const updated = teamMembers.filter((m) => m.id !== id);
-    setTeamMembers(updated);
+    const res = await onRemoveMember(id);
+    if (!res.success) {
+      alert(res.message);
+      return;
+    }
     if (currentMemberId === id && updated.length > 0) {
       setCurrentMemberId(updated[0].id);
       localStorage.setItem('current_team_member_id', updated[0].id);
     }
+  };
+
+  const handleRemoveTeam = async (team: TeamWorkspace) => {
+    const isOwner = team.ownerId === user?.id;
+    const question = !team.cloud
+      ? `"${team.teamName}" yalnızca bu cihazda kayıtlı. Silinirse geri getirilemez. Silinsin mi?`
+      : isOwner
+        ? `"${team.teamName}" bütün üyeler için kalıcı olarak silinecek. Emin misiniz?`
+        : `"${team.teamName}" ekibinden ayrılmak istediğinize emin misiniz? Ekip diğer üyelerde kalır.`;
+    if (!window.confirm(question)) return;
+    const res = await onDeleteTeam(team.id);
+    if (!res.success) alert(res.message);
+  };
+
+  // Hesabı olan üyeleri yalnızca kurucu çıkarabilir; kimse kendini buradan çıkaramaz.
+  const canRemoveMember = (memberId: string): boolean => {
+    if (teamMembers.length <= 1) return false;
+    if (!user) return true;
+    if (memberId === user.id) return false;
+    const hasAccount = /^[0-9a-f-]{36}$/.test(memberId);
+    return !hasAccount || activeTeam.ownerId === user.id;
   };
 
   const handleSelectActiveMember = (id: string) => {
@@ -237,7 +268,7 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                     <p>Burada yaptığınız değişiklikler kalıcı olarak bu ekibe kaydedilir.</p>
                   </div>
                   <span className="invite-code-tag" title="Arkadaşlarınızı bu kodla ekibe davet edebilirsiniz">
-                    Kod: {activeTeam.inviteCode}
+                    {activeTeam.inviteCode ? `Kod: ${activeTeam.inviteCode}` : 'Yalnızca bu cihazda'}
                   </span>
                 </div>
 
@@ -276,7 +307,7 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                 </div>
 
                 <div className="team-save-row">
-                  <button type="submit" className="clean-btn primary btn-sm">
+                  <button type="submit" className="clean-btn primary btn-sm" disabled={isLoadingTeam}>
                     <Save size={14} />
                     <span>Ekip & Oyun Bilgilerini Kaydet</span>
                   </button>
@@ -366,11 +397,24 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                           <div className="member-meta-row">
                             <span className="member-role-tag">Oyun: {t.gameTitle}</span>
                             <span className="member-date">Hedef: {t.targetDate}</span>
-                            <span className="member-date">Kod: {t.inviteCode}</span>
+                            <span className="member-date">
+                              {t.cloud ? `Kod: ${t.inviteCode}` : 'Yalnızca bu cihazda'}
+                            </span>
                           </div>
                         </div>
 
                         <div className="member-actions">
+                          {user && !t.cloud && !t.pendingUpload && (
+                            <button
+                              type="button"
+                              className="clean-btn secondary btn-xs"
+                              onClick={() => void onUploadTeam(t.id)}
+                              title="Bu ekibi ekip arkadaşlarınızla paylaşılabilir hale getirir"
+                            >
+                              <CloudUpload size={12} />
+                              <span>Buluta Yükle</span>
+                            </button>
+                          )}
                           {!isActive && (
                             <button
                               type="button"
@@ -385,12 +429,8 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                             <button
                               type="button"
                               className="clean-btn-icon danger-hover"
-                              onClick={() => {
-                                if (window.confirm(`"${t.teamName}" ekibini silmek istediğinize emin misiniz?`)) {
-                                  onDeleteTeam(t.id);
-                                }
-                              }}
-                              title="Ekibi Sil"
+                              onClick={() => void handleRemoveTeam(t)}
+                              title={t.cloud && t.ownerId !== user?.id ? 'Ekipten Ayrıl' : 'Ekibi Sil'}
                             >
                               <Trash2 size={14} />
                             </button>
@@ -408,7 +448,7 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                     type="text"
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value)}
-                    placeholder="Arkadaşınızın ekip kodu (örn: KAOS-12AB)"
+                    placeholder="Arkadaşınızın ekip kodu (örn: 7F3A-91BC-04DE)"
                     className="clean-input"
                   />
                   <button type="submit" className="clean-btn secondary btn-sm">
@@ -431,10 +471,19 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                   <Share2 size={16} className="invite-ico" />
                   <div>
                     <strong>Arkadaşını "{activeTeam.teamName}" Ekibine Davet Et</strong>
-                    <p>Ekip adını, oyun adını ve ekip kodunu ({activeTeam.inviteCode}) tek tıkla kopyalayın.</p>
+                    <p>
+                      {activeTeam.inviteCode
+                        ? `Ekip adını, oyun adını ve davet kodunu (${activeTeam.inviteCode}) tek tıkla kopyalayın. Kodu bilen herkes ekibe katılabilir.`
+                        : 'Davet kodu, ekip buluta yüklenince oluşur.'}
+                    </p>
                   </div>
                 </div>
-                <button type="button" className="clean-btn secondary btn-sm" onClick={handleCopyInvite}>
+                <button
+                  type="button"
+                  className="clean-btn secondary btn-sm"
+                  onClick={handleCopyInvite}
+                  disabled={!activeTeam.inviteCode}
+                >
                   {copiedInvite ? (
                     <>
                       <Check size={14} /> Kopyalandı
@@ -487,7 +536,7 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                       </div>
 
                       <div className="member-actions">
-                        {!isCurrent && (
+                        {!user && !isCurrent && (
                           <button
                             type="button"
                             className="clean-btn secondary btn-xs"
@@ -496,11 +545,11 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
                             Profil Seç
                           </button>
                         )}
-                        {teamMembers.length > 1 && (
+                        {canRemoveMember(member.id) && (
                           <button
                             type="button"
                             className="clean-btn-icon danger-hover"
-                            onClick={() => handleDeleteMember(member.id)}
+                            onClick={() => void handleDeleteMember(member.id)}
                             title="Üyeyi Çıkar"
                           >
                             <Trash2 size={14} />

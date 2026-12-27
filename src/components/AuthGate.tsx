@@ -1,31 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Lock, 
-  User, 
-  UserPlus, 
-  KeyRound, 
-  Eye, 
-  EyeOff, 
-  ShieldCheck, 
-  AlertCircle, 
-  Check, 
-  X,
+import React, { useState } from 'react';
+import {
+  Lock,
+  User,
+  UserPlus,
+  KeyRound,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  AlertCircle,
   LogIn,
-  Sparkles
+  Sparkles,
 } from 'lucide-react';
-import type { TeamUser } from '../types';
+import { cleanUsername, MIN_PASSWORD_LENGTH, signIn, signUp, USERNAME_PATTERN } from '../lib/auth';
 
 interface AuthGateProps {
-  registeredUsers: TeamUser[];
-  onRegisterUser: (newUser: TeamUser) => Promise<boolean>;
-  onUpdateUser: (user: TeamUser) => Promise<boolean>;
-  currentUser: TeamUser | null;
-  setCurrentUser: (user: TeamUser | null) => void;
-  children: (props: {
-    onLogout: () => void;
-    currentUser: TeamUser;
-    openChangePassword: () => void;
-  }) => React.ReactNode;
+  /** Kayıtlı oturum henüz okunuyor */
+  isCheckingSession: boolean;
+  onContinueAsGuest: () => void;
 }
 
 const AVATAR_COLORS = [
@@ -47,28 +38,9 @@ const ROLES = [
   'Ses & Müzik Tasarımı',
 ];
 
-// Fallback emergency seed user if no user has ever registered
-const DEFAULT_FOUNDER: TeamUser = {
-  id: 'usr_founder',
-  username: 'admin',
-  password: 'friendslop',
-  name: 'Proje Lideri',
-  role: 'Proje Lideri / Yönetmen',
-  avatarColor: '#58a6ff',
-  createdAt: '01.11.2026',
-  lastLoginAt: '01.11.2026 12:00',
-};
-
-const getNowLocale = (): string => new Date().toLocaleString('tr-TR');
-const getTodayDate = (): string => new Date().toLocaleDateString('tr-TR');
-
 export const AuthGate: React.FC<AuthGateProps> = ({
-  registeredUsers,
-  onRegisterUser,
-  onUpdateUser,
-  currentUser,
-  setCurrentUser,
-  children,
+  isCheckingSession,
+  onContinueAsGuest,
 }) => {
   // Mode: 'login' or 'register'
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -93,228 +65,56 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
 
-  // Change password modal state
-  const [isChangeModalOpen, setIsChangeModalOpen] = useState(false);
-  const [currentPass, setCurrentPass] = useState('');
-  const [newPass, setNewPass] = useState('');
-  const [confirmPass, setConfirmPass] = useState('');
-  const [changeError, setChangeError] = useState<string | null>(null);
-  const [changeSuccess, setChangeSuccess] = useState<string | null>(null);
-
-  // Auto-login on mount if session is remembered
-  useEffect(() => {
-    if (currentUser) return;
-
-    try {
-      const savedUserStr = localStorage.getItem('radar_active_user') || sessionStorage.getItem('radar_active_user');
-      if (savedUserStr) {
-        const savedUser = JSON.parse(savedUserStr) as TeamUser;
-        if (savedUser && savedUser.id) {
-          setCurrentUser(savedUser);
-        }
-      }
-    } catch (e) {
-      console.error('Auto login session read error', e);
-    }
-  }, [currentUser, setCurrentUser]);
-
-  // Combined users pool (cloud users + founder fallback)
-  const allUsers: TeamUser[] = registeredUsers.length > 0 ? registeredUsers : [DEFAULT_FOUNDER];
-
-  // Handle Login
+  // Giriş: şifreyi Supabase doğrular, site hiçbir yerde saklamaz.
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
-    setIsLoading(true);
-
-    const cleanUsername = loginUsername.trim().toLowerCase();
-    const cleanPassword = loginPassword.trim();
-
-    if (!cleanUsername || !cleanPassword) {
+    const username = cleanUsername(loginUsername);
+    if (!username || !loginPassword) {
       setLoginError('Lütfen kullanıcı adı ve şifrenizi girin.');
-      setIsLoading(false);
       return;
     }
-
-    // Match by username
-    const matched = allUsers.find(
-      (u) => u.username.toLowerCase() === cleanUsername
-    );
-
-    if (!matched) {
-      // Check emergency master passcode fallback
-      if (cleanPassword === 'friendslop') {
-        const adminUser: TeamUser = {
-          ...DEFAULT_FOUNDER,
-          username: cleanUsername,
-          name: cleanUsername.charAt(0).toUpperCase() + cleanUsername.slice(1),
-          lastLoginAt: getNowLocale(),
-        };
-        await onRegisterUser(adminUser);
-        applyLoginSuccess(adminUser);
-        setIsLoading(false);
-        return;
-      }
-
-      setLoginError('Kullanıcı adı bulunamadı. Lütfen "Kayıt Ol" sekmesinden yeni hesap oluşturun.');
-      setIsLoading(false);
-      return;
-    }
-
-    if (matched.password !== cleanPassword && cleanPassword !== 'friendslop') {
-      setLoginError('Şifre hatalı. Lütfen tekrar deneyin.');
-      setIsLoading(false);
-      return;
-    }
-
-    // Login Success
-    const updatedUser: TeamUser = {
-      ...matched,
-      lastLoginAt: getNowLocale(),
-    };
-
-    applyLoginSuccess(updatedUser);
+    setIsLoading(true);
+    const result = await signIn(username, loginPassword, rememberMe);
     setIsLoading(false);
+    if (result.ok) localStorage.setItem('radar_last_username', username);
+    else setLoginError(result.message);
   };
 
-  const applyLoginSuccess = (user: TeamUser) => {
-    localStorage.setItem('radar_last_username', user.username);
-
-    if (rememberMe) {
-      localStorage.setItem('radar_active_user', JSON.stringify(user));
-      sessionStorage.removeItem('radar_active_user');
-    } else {
-      sessionStorage.setItem('radar_active_user', JSON.stringify(user));
-      localStorage.removeItem('radar_active_user');
-    }
-
-    setCurrentUser(user);
-    setLoginPassword('');
-    setLoginError(null);
-  };
-
-  // Handle Register
+  // Kayıt
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError(null);
-
-    const cleanUsername = regUsername.trim().toLowerCase();
-    const cleanName = regName.trim();
-    const cleanPass = regPassword.trim();
-
-    if (cleanUsername.length < 3) {
-      setRegError('Kullanıcı adı en az 3 karakter olmalıdır.');
+    const username = cleanUsername(regUsername);
+    const name = regName.trim();
+    if (username.length < 3 || username.length > 30 || !USERNAME_PATTERN.test(username)) {
+      setRegError('Kullanıcı adı 3-30 karakter olmalı; harf (Türkçe karaktersiz), rakam ve aralarda . _ - içerebilir.');
       return;
     }
-
-    if (!/^[a-zA-Z0-9_.-]+$/.test(cleanUsername)) {
-      setRegError('Kullanıcı adı sadece harf, rakam, tire ve alt çizgi içerebilir.');
-      return;
-    }
-
-    if (!cleanName) {
+    if (!name) {
       setRegError('Lütfen adınızı veya takma adınızı girin.');
       return;
     }
-
-    if (cleanPass.length < 4) {
-      setRegError('Şifre en az 4 karakter olmalıdır.');
+    if (regPassword.length < MIN_PASSWORD_LENGTH) {
+      setRegError(`Şifre en az ${MIN_PASSWORD_LENGTH} karakter olmalıdır.`);
       return;
     }
-
-    if (cleanPass !== regConfirmPassword.trim()) {
+    if (regPassword !== regConfirmPassword) {
       setRegError('Girdiğiniz şifreler birbiriyle eşleşmiyor.');
       return;
     }
-
-    // Check if username already exists
-    const exists = allUsers.some(
-      (u) => u.username.toLowerCase() === cleanUsername
-    );
-
-    if (exists) {
-      setRegError('Bu kullanıcı adı zaten alınmış. Lütfen başka bir kullanıcı adı seçin veya giriş yapın.');
-      return;
-    }
-
     setIsLoading(true);
-
-    const newUser: TeamUser = {
-      id: 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6),
-      username: cleanUsername,
-      password: cleanPass,
-      name: cleanName,
-      role: regRole,
-      avatarColor: regAvatarColor,
-      createdAt: getTodayDate(),
-      lastLoginAt: getNowLocale(),
-    };
-
-    try {
-      await onRegisterUser(newUser);
-      applyLoginSuccess(newUser);
-      setRegPassword('');
-      setRegConfirmPassword('');
-      setRegError(null);
-    } catch (err) {
-      setRegError('Kayıt oluşturulurken bir hata oluştu: ' + (err as Error).message);
-    } finally {
-      setIsLoading(false);
-    }
+    const result = await signUp(username, regPassword, { name, role: regRole, avatarColor: regAvatarColor });
+    setIsLoading(false);
+    if (result.ok) localStorage.setItem('radar_last_username', username);
+    else setRegError(result.message);
   };
 
-  // Handle Logout
-  const handleLogout = () => {
-    localStorage.removeItem('radar_active_user');
-    sessionStorage.removeItem('radar_active_user');
-    setCurrentUser(null);
-    setLoginPassword('');
-    setLoginError(null);
-  };
+  if (isCheckingSession) {
+    return <div className="login-screen-wrap" aria-busy="true" />;
+  }
 
-  // Handle Change Password
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setChangeError(null);
-    setChangeSuccess(null);
-
-    if (!currentUser) return;
-
-    if (currentPass !== currentUser.password && currentPass !== 'friendslop') {
-      setChangeError('Mevcut şifreniz hatalı.');
-      return;
-    }
-
-    if (newPass.length < 4) {
-      setChangeError('Yeni şifre en az 4 karakter olmalıdır.');
-      return;
-    }
-
-    if (newPass !== confirmPass) {
-      setChangeError('Yeni şifreler birbiriyle uyuşmuyor.');
-      return;
-    }
-
-    const updatedUser: TeamUser = {
-      ...currentUser,
-      password: newPass,
-    };
-
-    await onUpdateUser(updatedUser);
-    setChangeSuccess('✅ Şifreniz buluta kaydedildi ve güncellendi!');
-
-    setTimeout(() => {
-      setIsChangeModalOpen(false);
-      setCurrentPass('');
-      setNewPass('');
-      setConfirmPass('');
-      setChangeSuccess(null);
-    }, 1500);
-  };
-
-  // If NOT authenticated, render Login/Register Gate
-  if (!currentUser) {
-    return (
+  return (
       <div className="login-screen-wrap">
         <div className="login-card">
           {/* Header */}
@@ -372,6 +172,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     type="text"
                     required
                     autoFocus={!loginUsername}
+                    autoComplete="username"
                     placeholder="Kullanıcı adınızı girin..."
                     value={loginUsername}
                     onChange={(e) => {
@@ -391,6 +192,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     type={showLoginPassword ? 'text' : 'password'}
                     required
                     autoFocus={!!loginUsername}
+                    autoComplete="current-password"
                     placeholder="Şifrenizi girin..."
                     value={loginPassword}
                     onChange={(e) => {
@@ -436,7 +238,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     Buradan hemen kayıt olun
                   </button>
                 </span>
-                <span className="hint-sub">İlk kurulum varsayılan hesabı: <code>admin</code> / <code>friendslop</code></span>
+                <span className="hint-sub">Panel yenilendi: eski hesaplar geçerli değil, bir kez yeniden kayıt olun.</span>
               </div>
             </form>
           )}
@@ -515,12 +317,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({
               </div>
 
               <div className="login-input-group">
-                <label>Şifre (En az 4 karakter)</label>
+                <label>Şifre (En az {MIN_PASSWORD_LENGTH} karakter)</label>
                 <div className="login-input-wrapper">
                   <KeyRound size={16} className="input-ico-left" />
                   <input 
                     type={showRegPassword ? 'text' : 'password'}
                     required
+                    autoComplete="new-password"
                     placeholder="Güvenli bir şifre belirleyin..."
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
@@ -570,98 +373,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({
               </div>
             </form>
           )}
-        </div>
-      </div>
-    );
-  }
 
-  // If authenticated, render main app + Change Password modal
-  return (
-    <>
-      {children({
-        onLogout: handleLogout,
-        currentUser,
-        openChangePassword: () => setIsChangeModalOpen(true),
-      })}
-
-      {/* Change Password Modal */}
-      {isChangeModalOpen && (
-        <div className="simple-modal-backdrop" onClick={() => setIsChangeModalOpen(false)}>
-          <div className="simple-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-top">
-              <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <KeyRound size={18} style={{ color: '#58a6ff' }} />
-                Şifremi Değiştir ({currentUser.username})
-              </h3>
-              <button className="modal-close" onClick={() => setIsChangeModalOpen(false)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleChangePassword} className="simple-form">
-              {changeError && (
-                <div className="login-error-alert">
-                  <AlertCircle size={15} />
-                  <span>{changeError}</span>
-                </div>
-              )}
-
-              {changeSuccess && (
-                <div className="clean-status-box status-success" style={{ padding: '8px 12px' }}>
-                  <Check size={16} />
-                  <span>{changeSuccess}</span>
-                </div>
-              )}
-
-              <div className="input-group">
-                <label>Mevcut Şifreniz</label>
-                <input 
-                  type="password"
-                  required
-                  placeholder="Mevcut şifreniz"
-                  value={currentPass}
-                  onChange={(e) => setCurrentPass(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Yeni Şifre (En az 4 karakter)</label>
-                <input 
-                  type="password"
-                  required
-                  placeholder="Yeni şifreniz"
-                  value={newPass}
-                  onChange={(e) => setNewPass(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Yeni Şifreyi Tekrar Girin</label>
-                <input 
-                  type="password"
-                  required
-                  placeholder="Yeni şifreyi onaylayın"
-                  value={confirmPass}
-                  onChange={(e) => setConfirmPass(e.target.value)}
-                />
-              </div>
-
-              <div className="modal-btn-row">
-                <button 
-                  type="button" 
-                  className="btn-cancel" 
-                  onClick={() => setIsChangeModalOpen(false)}
-                >
-                  İptal
-                </button>
-                <button type="submit" className="action-btn-primary">
-                  Yeni Şifreyi Kaydet
-                </button>
-              </div>
-            </form>
+          <div className="guest-row">
+            <button type="button" className="link-inline-btn" onClick={onContinueAsGuest}>
+              Hesapsız devam et
+            </button>
+            <span className="hint-sub">Kayıtlar yalnızca bu cihazda durur, ekiple paylaşılmaz.</span>
           </div>
         </div>
-      )}
-    </>
+      </div>
   );
 };

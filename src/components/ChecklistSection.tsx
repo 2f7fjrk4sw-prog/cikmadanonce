@@ -45,7 +45,6 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({ checklist, s
       return item;
     });
     setChecklist(updated);
-    localStorage.setItem('game_checklist', JSON.stringify(updated));
   };
 
   // Toggle expand guide
@@ -79,7 +78,6 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({ checklist, s
 
     const updated = [...checklist, newItem];
     setChecklist(updated);
-    localStorage.setItem('game_checklist', JSON.stringify(updated));
 
     setNewTaskTitle('');
     setNewTaskDesc('');
@@ -91,13 +89,11 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({ checklist, s
   const handleDeleteTask = (id: string) => {
     const updated = checklist.filter((i) => i.id !== id);
     setChecklist(updated);
-    localStorage.setItem('game_checklist', JSON.stringify(updated));
   };
 
   const handleReset = () => {
     if (window.confirm('Kontrol listesini varsayılan haline döndürmek istiyor musunuz?')) {
       setChecklist(initialChecklist);
-      localStorage.setItem('game_checklist', JSON.stringify(initialChecklist));
     }
   };
 

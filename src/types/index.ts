@@ -79,20 +79,18 @@ export interface TeamMember {
   name: string;
   role: string;
   avatarColor: string;
-  passcode?: string;
   emailOrDiscord?: string;
   joinedAt: string;
 }
 
-export interface TeamUser {
+/** Giriş yapmış kullanıcı. Şifre yalnızca Supabase'in giriş sisteminde durur, burada asla tutulmaz. */
+export interface AppUser {
   id: string;
   username: string;
-  password: string;
   name: string;
   role: string;
   avatarColor: string;
   createdAt: string;
-  lastLoginAt: string;
 }
 
 export interface OnlineUserPresence {
@@ -112,16 +110,22 @@ export interface TeamWorkspace {
   inviteCode: string;
   createdAt: string;
   updatedAt: string;
+  /** Bulutta kayıtlı ve bu kullanıcı üyesi */
+  cloud?: boolean;
+  /** Bulutta oluşturulmayı bekliyor (örn. internet yokken kuruldu) */
+  pendingUpload?: boolean;
+  /** İlk açılıştaki, henüz dokunulmamış boş ekip */
+  seed?: boolean;
+  /** Ekibi kuran kullanıcı; yalnızca o silebilir */
+  ownerId?: string | null;
 }
 
-export interface SyncedProjectState {
-  teamId?: string;
-  teamName?: string;
+/** Bir ekibin birlikte düzenlenen bütün içeriği */
+export interface TeamDoc {
+  teamName: string;
   myGameTitle: string;
   targetDate: string;
   competitors: CompetitorGame[];
   checklist: ChecklistItem[];
-  teamMembers?: TeamMember[];
-  registeredUsers?: TeamUser[];
-  updatedAt: string;
+  teamMembers: TeamMember[];
 }

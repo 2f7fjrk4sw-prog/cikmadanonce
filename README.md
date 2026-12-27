@@ -4,7 +4,7 @@
 > **Hedef Tür:** Friendslop / Online Co-Op Party Games (*Lethal Company, Content Warning, Chained Together, Phasmophobia ekolü*).
 
 🌐 **Canlı Uygulama:** [https://gamenews-teal.vercel.app/](https://gamenews-teal.vercel.app/)  
-🔐 **Varsayılan Ekip Şifresi:** `friendslop` *(Giriş sonrası panelden değiştirilebilir)*
+🔐 **Giriş:** Herkes kendi kullanıcı adı ve şifresiyle kayıt olur; ekibe davet koduyla katılır. Hesapsız da kullanılabilir, o zaman kayıtlar yalnızca o cihazda durur.
 
 ---
 
@@ -43,21 +43,21 @@
    - **Markdown (.md):** Obsidian, Notion ve GitHub için tek tıkla indirilebilir master lansman kiti.
    - **JSON Yedekleme:** Yerel tarayıcı verilerini dışa aktarma ve başka cihaza geri yükleme.
 
-8. **🔒 Ekip & Geliştirici Giriş Kapısı (`AuthGate`):**
-   - Sitenin kamuya açık URL'inde yabancıların veya rakiplerin stratejilerinizi görmesini engelleyen şifreli giriş ekranı.
-   - Varsayılan şifre: `friendslop` (Navbar üzerinden dilediğiniz zaman değiştirilebilir).
-   - "Beni Hatırla" ve tek tıkla oturum kapatma (Logout).
+8. **🔒 Kişisel Hesapla Giriş (`AuthGate`):**
+   - Kullanıcı adı ve şifreyi Supabase Auth doğrular; şifreler sitede ya da ekip verisinde tutulmaz.
+   - "Beni hatırla", şifre değiştirme ve bu cihazdan çıkış.
+   - Hesapsız kullanım: kayıtlar yalnızca o tarayıcıda durur.
 
-9. **☁️ Canlı Ekip Bulut Senkronizasyonu (`CloudSyncModal` & Supabase Realtime):**
-   - **Google Docs tarzı anlık senkronizasyon:** Bir ekip üyesi oyun adı, tarih veya kontrol listesini değiştirdiğinde diğer ekip üyelerinin ekranında anında güncellenir.
-   - İster Vercel/`.env` ortam değişkenleriyle (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), ister doğrudan üst menüdeki **"Bulut Senkronizasyon"** modalından 1 tıkla bağlanabilir.
-   - Bulut bağlı olmadığında kesintisiz çevrim dışı yerel modda (LocalStorage) çalışmaya devam eder.
+9. **☁️ Ekip Kaydı ve Paylaşım (`useTeamWorkspace` & Supabase):**
+   - Her değişiklik önce tarayıcıya, ardından buluta yazılır. İnternet kesilirse kayıt cihazda bekler, bağlantı gelince gönderilir.
+   - İki kişi aynı anda düzenlerse değişiklikler birleştirilir. Aynı alan değiştiyse son kaydeden geçerli olur.
+   - Bir ekibi yalnızca üyeleri görebilir. Katılmak için ekip penceresindeki davet kodu gerekir.
+   - Ekibi yalnızca kuran kişi silebilir ya da üye çıkarabilir; üye çıkınca davet kodu yenilenir.
 
-10. **👥 Ekip Üyeleri & Kullanıcı Yönetimi (`TeamManagementModal`):**
-    - Yeni ekip arkadaşı ekleme (İsim, Rol, Avatar rengi, Discord/E-posta).
-    - Üst menüde aktif profil rozeti (`👤 Can (Pazarlama)`) ve tek tıkla kullanıcı değiştirme ("Buna Geç").
-    - WhatsApp / Discord için tek tıkla panoya kopyalanabilir hazır ekip davet metni.
-    - Eklenen tüm üyelerin tüm cihazlar arasında anında senkronize edilmesi.
+10. **👥 Ekip Üyeleri (`TeamManagementModal`):**
+    - Davet koduyla katılanlar listeye kendiliğinden eklenir. Hesabı olmayan ekip arkadaşları elle eklenebilir (isim, rol, renk, Discord/e-posta).
+    - Şu an çevrim içi olan üyeler listede görünür.
+    - WhatsApp / Discord için tek tıkla kopyalanan hazır davet metni.
 
 ---
 
@@ -80,6 +80,14 @@ npm run lint
 ```
 
 Geliştirme sunucusu varsayılan olarak `http://localhost:5173/` adresinde çalışır.
+
+---
+
+### Bulut kurulumu (bir kez)
+
+1. Supabase projesinde **SQL Editor**'ü açıp [`supabase/guvenli-kurulum.sql`](supabase/guvenli-kurulum.sql) dosyasının tamamını çalıştırın. Eski ekipler taşınır ve yeni davet kodları sonuç tablosunda görünür.
+2. **Authentication** ayarlarında e-posta sağlayıcısının **Confirm email** seçeneğini kapatın. Panel kullanıcı adıyla çalışır, onay postası göndermez.
+3. Başka bir Supabase projesi kullanacaksanız [`src/lib/supabase.ts`](src/lib/supabase.ts) içindeki adresi ve publishable anahtarı değiştirin. Gizli (secret / service_role) anahtarı asla buraya yazmayın.
 
 ---
 

@@ -3907,3 +3907,26 @@
   background: rgba(78, 168, 120, 0.14);
   border-color: rgba(78, 168, 120, 0.25);
 }
+
+/* Hesapsız devam seçeneği ve uygulama içi bilgi satırı */
+.guest-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.app-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #c6923a;
+  border-radius: 8px;
+  font-size: 13px;
+}

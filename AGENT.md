@@ -8,7 +8,7 @@
 ## 📌 Proje Özeti
 
 * **Proje Adı:** Oyun Haberleri (GameLaunch & Friendslop Marketing Radar)
-* **Konum:** `c:\Users\msi pc\OneDrive\Masaüstü\oyun-haberleri`
+* **Konum:** `c:\Users\msi pc\OneDrive\Masaüstü\kod klasörü\oyun-haberleri`
 * **Geliştirici Rolü:** Kullanıcı, Steam için **Friendslop** (Online Co-op, kaotik/eğlenceli parti oyunu, örn: Lethal Company, Content Warning, Phasmophobia ekolü) türünde bir oyun geliştiren ekibin parçasıdır.
 * **Uygulamanın Amacı:**
   1. Steam üzerinde benzer/rakip oyunların çıkış tarihlerini izlemek ve çıkış çakışması (release collision) risklerini dinamik olarak hesaplamak.
@@ -30,7 +30,7 @@
 oyun-haberleri/
 ├── src/
 │   ├── components/
-│   │   ├── AuthGate.tsx           # Şifreli ekip giriş ekranı, oturum yönetimi ve şifre değiştirme
+│   │   ├── AuthGate.tsx           # Giriş, kayıt ve hesapsız devam ekranı
 │   │   ├── Navbar.tsx             # Temiz üst menü, sekmeler, şifre değiştirme ve çıkış butonları
 │   │   ├── RadarSection.tsx       # Sade rakip radarı, çakışma uyarısı, hızlı filtreler, yeni rakip ekleme
 │   │   ├── SocialMediaSection.tsx # TikTok & Instagram duyuru, kanca (hook), senaryo ve açıklama stüdyosu
@@ -39,6 +39,16 @@ oyun-haberleri/
 │   │   ├── ChecklistSection.tsx   # Lansman kontrol listesi + her madde için açılabilir adım adım nasıl yapılır kılavuzu
 │   │   ├── GuideSection.tsx       # Steam Festival Takvimi + Friendslop Taktik Rehberi (Birleşik)
 │   │   └── ReportExportSection.tsx # PDF / Markdown / JSON yedekleme ve dışa aktarma merkezi
+│   ├── hooks/
+│   │   ├── useAuth.ts             # Açık Supabase oturumu
+│   │   └── useTeamWorkspace.ts    # Ekipler, düzenleme, eşitleme ve çevrim içi listesi
+│   ├── lib/
+│   │   ├── supabase.ts            # Supabase istemcisi ve "beni hatırla"
+│   │   ├── auth.ts                # Kullanıcı adıyla giriş, kayıt, şifre değiştirme
+│   │   ├── teamStore.ts           # Tarayıcıdaki kayıtlar (localStorage)
+│   │   ├── teamCloud.ts           # Buluttaki ekip işlemleri
+│   │   ├── teamMerge.ts           # İki cihazdaki değişiklikleri birleştirme
+│   │   └── teamSync.ts            # Sürüm denetimli eşitleme
 │   ├── data/
 │   │   ├── competitors.ts         # Steam rakip oyun başlangıç veri seti
 │   │   ├── socialTemplates.ts     # TikTok & Instagram hazır video senaryoları ve açıklamalar
@@ -52,6 +62,8 @@ oyun-haberleri/
 │   ├── App.css                    # Sade, minimalist, yüksek okunurluklu stil dosyası
 │   ├── index.css                  # Fontlar ve küresel css değişkenleri
 │   └── main.tsx                   # React kök montajı
+├── supabase/
+│   └── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
 ├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-5 Tamamlandı)
 ├── AGENT.md                       # Bu dosya (Devir teslim kılavuzu)
 ├── README.md                      # Proje tanıtım ve çalıştırma rehberi
@@ -64,6 +76,8 @@ oyun-haberleri/
 
 1. **Friendslop Türü Odaklılık:** Pazarlama tavsiyeleri genel kurumsal oyunlar için değil; doğrudan **viral TikTok klipleri, 4'lü streamer key paketleri, yakınlık sesi (proximity chat) anları ve topluluk odaklı indie pazarlama taktikleri** etrafında kurgulanmalıdır.
 2. **Offline-First & LocalStorage:** Kullanıcının hedef çıkış tarihi, oyun adı, kontrol listesi durumları ve eklediği rakipler `localStorage` üzerinde saklanır.
+   Ekip verisini değiştiren her şey `useTeamWorkspace` içindeki setter'lardan geçmelidir; bileşenler ekip verisini doğrudan `localStorage`'a yazmaz.
+   Şifreler hiçbir zaman `localStorage`'a, ekip verisine ya da belgelere yazılmaz.
 3. **TypeScript Verbatim Module Syntax:** Tip importları daima `import type { ... } from '...'` formatında olmalıdır.
 4. **Temiz Derleme:** Her değişiklikten sonra `npm run build` ve `npm run lint` çalıştırılmalıdır (0 hata, 0 uyarı standardı).
 5. **Anlaşılır & Açıklayıcı Git Commit Standartları (Human-Readable Commits):**
@@ -85,6 +99,9 @@ oyun-haberleri/
   - ✅ Ek Modül: Steam Festival Takvimi & Blackout indirim uyarısı.
   - ✅ Tüm kodlar Git üzerinde commit edilmiş ve üretim derlemesi (`npm run build`) doğrulanmıştır.
 
+  - ✅ Faz 10 kodu: Supabase Auth ile giriş, yalnızca üyelere açık ekip verisi, kalıcı ve birleştirilen kayıt.
+
 * **Sonraki Seans İçin Sıradaki Adımlar (Next Tasks):**
-  1. **Faz 6 - Canlıya Alma (Deploy):** Kullanıcı istediğinde GitHub reposu oluşturup kodu pushlamak ve Vercel / Netlify ile ücretsiz internete açmak.
-  2. **İsteğe Bağlı:** Steam Web API veya RSS üzerinden gerçek zamanlı en çok satan / yaklaşan co-op oyun verilerini dinamik çekme seçeneği eklemek.
+  1. **Faz 10'u canlıya alma (kullanıcı onayıyla):** Supabase projesini açmak, `supabase/guvenli-kurulum.sql` dosyasını çalıştırmak, "Confirm email" ayarını kapatmak, gerçek ortamda denemek, `guvenli-giris` dalını `main`'e almak.
+  2. **Oyun listesini yenileme:** `competitors.ts` ve `marketDiscoveryGames.ts` içindeki tarihi geçmiş oyunları Steam'den doğrulanmış yeni oyunlarla değiştirmek.
+  3. **İsteğe Bağlı:** Steam üzerinden yaklaşan co-op oyunlarını otomatik çekmek.

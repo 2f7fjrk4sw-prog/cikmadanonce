@@ -81,13 +81,13 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
 ### 📌 FAZ 7: Yayınlama ve Canlıya Alma (Deploy) (Tamamlandı)
 - [x] GitHub reposu oluşturma ve pushlama (https://github.com/2f7fjrk4sw-prog/gamenews)
 - [x] Vercel ile ücretsiz internete açma ve canlıya alma (Canlı URL: https://gamenews-teal.vercel.app/)
-- [x] Canlı test ve doğrulama (Ekip şifresi ile korumalı erişim - Varsayılan: `friendslop`)
+- [x] Canlı test ve doğrulama (ortak ekip şifresi Faz 10'da kaldırıldı)
 
 ### 📌 FAZ 8: Canlı Ekip Bulut Senkronizasyonu (Supabase Realtime) (Tamamlandı)
 - [x] **Hibrit Mimari:** Çevrim dışı yerel hafıza (LocalStorage) + Canlı Bulut Senkronizasyonu (Supabase)
 - [x] **Gerçek Zamanlı Veri Senkronizasyonu (Realtime):** Bir ekip üyesi isim, tarih veya görev değiştirdiğinde diğer üyelerin ekranında anında güncellenmesi
 - [x] **Bulut Durum Göstergesi:** Üst menüde Canlı Senkronizasyon rozeti (🟢 Bulut Canlı / 🟡 Yerel Mod)
-- [x] **Kolay Kurulum Arayüzü (`CloudSyncModal`):** Tek tıkla SQL kodunu kopyalama, bağlantı testi ve tarayıcıdan/Vercel'den anahtar tanımlayabilme
+- [x] **Kurulum:** Faz 10 ile `supabase/guvenli-kurulum.sql` dosyasına taşındı
 
 ### 📌 FAZ 9: Ekip Üyeleri & Kullanıcı Yönetimi (`TeamManagementModal`) (Tamamlandı)
 - [x] **Çoklu Kullanıcı Desteği:** İsim, rol, avatar rengi ve iletişim bilgisiyle yeni ekip üyeleri ekleyebilme/çıkarabilme
@@ -95,6 +95,16 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
 - [x] **Önceden Tanımlı ve Özel Roller:** Oyun Tasarımcısı, Pazarlama Lideri, Co-Op Geliştirici, TikTok/Discord Yöneticisi vb.
 - [x] **Tek Tıkla Ekip Daveti:** WhatsApp/Discord için hazır giriş linki ve şifre davet metnini panoya kopyalama
 - [x] **Gerçek Zamanlı Kullanıcı Senkronizasyonu:** Eklenen veya silinen kullanıcıların anında tüm cihazlara yansıması
+
+### 📌 FAZ 10: Güvenli Giriş ve Kalıcı Ekip Kaydı (Kod hazır, canlıya alınmadı)
+- [x] Şifrelerin düz metin saklanması ve ortak `friendslop` şifresi kaldırıldı; giriş Supabase Auth'a taşındı
+- [x] Ekip verisine yalnızca üyeler erişebilir (satır düzeyinde güvenlik kuralları)
+- [x] Silinen ekibin geri gelmesi ve yeni cihazın ekip adını ezmesi düzeltildi
+- [x] Aynı anda yapılan değişiklikler birleştiriliyor; internet kesilince kayıt kaybolmuyor
+- [ ] Supabase projesini açıp `supabase/guvenli-kurulum.sql` dosyasını çalıştırmak
+- [ ] Gerçek Supabase üzerinde giriş, paylaşım ve çevrim içi listesini denemek
+- [ ] Canlıya almak
+- [ ] Tarihi geçmiş rakip ve öneri oyunlarını yenilemek
 
 ---
 
