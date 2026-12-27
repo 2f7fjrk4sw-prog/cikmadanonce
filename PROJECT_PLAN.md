@@ -96,15 +96,16 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
 - [x] **Tek Tıkla Ekip Daveti:** WhatsApp/Discord için hazır giriş linki ve şifre davet metnini panoya kopyalama
 - [x] **Gerçek Zamanlı Kullanıcı Senkronizasyonu:** Eklenen veya silinen kullanıcıların anında tüm cihazlara yansıması
 
-### 📌 FAZ 10: Güvenli Giriş ve Kalıcı Ekip Kaydı (Kod hazır, canlıya alınmadı)
+### 📌 FAZ 10: Güvenli Giriş ve Kalıcı Ekip Kaydı (28 Aralık 2026: canlıda)
 - [x] Şifrelerin düz metin saklanması ve ortak `friendslop` şifresi kaldırıldı; giriş Supabase Auth'a taşındı
 - [x] Ekip verisine yalnızca üyeler erişebilir (satır düzeyinde güvenlik kuralları)
 - [x] Silinen ekibin geri gelmesi ve yeni cihazın ekip adını ezmesi düzeltildi
 - [x] Aynı anda yapılan değişiklikler birleştiriliyor; internet kesilince kayıt kaybolmuyor
-- [ ] Supabase projesini açıp `supabase/guvenli-kurulum.sql` dosyasını çalıştırmak
-- [ ] Gerçek Supabase üzerinde giriş, paylaşım ve çevrim içi listesini denemek
-- [ ] Canlıya almak
-- [ ] Tarihi geçmiş rakip ve öneri oyunlarını yenilemek
+- [x] Supabase projesini açıp `supabase/guvenli-kurulum.sql` dosyasını çalıştırmak
+- [x] Gerçek Supabase üzerinde giriş, paylaşım ve çevrim içi listesini denemek
+- [x] Canlıya almak
+- [x] Rakip ve öneri oyunları Steam verisiyle yenilendi; kesin günü olmayan oyunlar dönemiyle (örn. 2027, 1. çeyrek) gösteriliyor
+- [ ] Oyun listesini düzenli yenilemek (`src/data/marketDiscoveryGames.ts`, son yenileme 28 Aralık 2026)
 
 ---
 

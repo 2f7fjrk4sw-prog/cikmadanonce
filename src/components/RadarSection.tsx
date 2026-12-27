@@ -4,6 +4,10 @@ import {
   marketDiscoveryDatabase,
   type MarketDiscoveryGame,
 } from '../data/marketDiscoveryGames';
+import { toCompetitor } from '../data/competitors';
+import {
+  formatRelease, getReleaseTiming, isBigGame, isUpcomingGame, quarterOf, statusLabel,
+} from '../lib/releaseTiming';
 import {
   Search,
   Plus,
@@ -152,7 +156,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   // Add Competitor Form State
   const [newTitle, setNewTitle] = useState('');
   const [newDev, setNewDev] = useState('');
-  const [newDate, setNewDate] = useState('2026-12-10');
+  const [newDate, setNewDate] = useState('');
   const [newWishlist, setNewWishlist] = useState<WishlistTier>('High (50k-100k)');
   const [newStatus, setNewStatus] = useState<GameReleaseStatus>('upcoming');
   const [newTags, setNewTags] = useState('Online Co-Op, Proximity Voice');
@@ -181,36 +185,19 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
     draftGameTitle.trim() !== myGameTitle.trim() ||
     draftDate !== targetDate;
 
-  const getCollision = useCallback(
-    (compDateStr: string, tier: WishlistTier) => {
-      const compTime = new Date(compDateStr).getTime();
-      const myTime = new Date(targetDate).getTime();
-      const diffDays = Math.round((compTime - myTime) / (1000 * 60 * 60 * 24));
-      const absDiff = Math.abs(diffDays);
-
-      const isHighTier = tier === 'Very High (100k+)' || tier === 'High (50k-100k)';
-      const isRisky = absDiff <= 7 && isHighTier;
-      const isMediumRisk = absDiff <= 14 && isHighTier;
-
-      let timeText = '';
-      if (diffDays === 0) timeText = 'Aynı gün';
-      else if (diffDays > 0) timeText = `${diffDays} gün sonra`;
-      else timeText = `${absDiff} gün önce`;
-
-      return { diffDays, absDiff, isRisky, isMediumRisk, timeText };
-    },
-    [targetDate]
+  const riskyGames = useMemo(
+    () => competitors.filter((c) => getReleaseTiming(c, targetDate).isRisky),
+    [competitors, targetDate]
+  );
+  const possibleRivals = useMemo(
+    () => competitors.filter((c) => getReleaseTiming(c, targetDate).mayCollide),
+    [competitors, targetDate]
   );
 
-  const riskyGames = useMemo(() => {
-    return competitors.filter((c) => getCollision(c.releaseDate, c.wishlistTier).isRisky);
-  }, [competitors, getCollision]);
-
-  const upcomingInRadar = useMemo(() => {
-    return competitors.filter(
-      (c) => c.releaseStatus === 'upcoming' || (!c.releaseStatus && c.releaseDate >= todayStr)
-    );
-  }, [competitors, todayStr]);
+  const upcomingInRadar = useMemo(
+    () => competitors.filter((c) => isUpcomingGame(c, todayStr)),
+    [competitors, todayStr]
+  );
 
   // Recommender Algorithm
   const optimalWindow = useMemo(() => {
@@ -218,14 +205,9 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
     let bestDate = '';
     let bestScore = -1;
 
-    const allKnownDates = [
-      ...competitors.map((c) => ({ date: c.releaseDate, tier: c.wishlistTier, title: c.title })),
-      ...marketDiscoveryDatabase.map((m) => ({
-        date: m.releaseDate,
-        tier: m.wishlistTier,
-        title: m.title,
-      })),
-    ];
+    const allGames = [...competitors, ...marketDiscoveryDatabase];
+    const allKnownDates = allGames.filter((game) => game.releaseDate);
+    const bigUndated = allGames.filter((game) => !game.releaseDate && isBigGame(game));
 
     for (let i = 1; i <= 20; i++) {
       const candidate = new Date(baseDate);
@@ -241,18 +223,21 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
       let minDistanceDays = 999;
 
       for (const item of allKnownDates) {
-        const itemTime = new Date(item.date).getTime();
+        const itemTime = new Date(item.releaseDate).getTime();
         const dist = Math.abs(Math.round((itemTime - candTime) / (1000 * 60 * 60 * 24)));
         if (dist < minDistanceDays) {
           minDistanceDays = dist;
         }
-        const isBig = item.tier === 'Very High (100k+)' || item.tier === 'High (50k-100k)';
+        const isBig = isBigGame(item);
         if (dist <= 7) {
           penalty += isBig ? 60 : 30;
         } else if (dist <= 14) {
           penalty += isBig ? 25 : 10;
         }
       }
+
+      // Günü belli olmayan büyük oyunlar, çıkacakları çeyreği biraz daha riskli yapar.
+      if (bigUndated.some((game) => game.releaseWindow === quarterOf(candStr))) penalty += 20;
 
       const score = Math.max(0, 100 - penalty);
       if (score > bestScore && minDistanceDays >= 10) {
@@ -262,8 +247,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
     }
 
     if (!bestDate) {
-      bestDate = '2027-02-12';
-      bestScore = 95;
+      bestDate = targetDate;
     }
 
     return { bestDate, bestScore };
@@ -283,23 +267,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   const handleImportToRadar = (game: MarketDiscoveryGame) => {
     if (isGameTracked(game.title, game.appId)) return;
 
-    const newComp: CompetitorGame = {
-      id: createUniqueId('imported', game.appId),
-      appId: game.appId,
-      title: game.title,
-      developer: game.developer,
-      releaseDate: game.releaseDate,
-      genreTags: game.genreTags,
-      steamUrl: game.steamUrl,
-      headerImage: game.headerImage,
-      wishlistTier: game.wishlistTier,
-      collisionRisk: 'Medium',
-      releaseStatus: game.releaseStatus,
-      wishlistEstimate: game.wishlistEstimate,
-      description: game.threatAnalysis,
-      keyMechanics: game.mechanics,
-      pricingEstimate: game.priceEstimate,
-    };
+    const newComp = toCompetitor(game, createUniqueId('imported', game.appId));
 
     setCompetitors((prev) => [newComp, ...prev]);
     setJustAddedId(game.id);
@@ -309,23 +277,26 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   const handleImportLiveSteamItem = (item: LiveSteamItem) => {
     if (isGameTracked(item.title, item.appId)) return;
 
-    const newComp: CompetitorGame = {
-      id: createUniqueId('steam', item.appId),
-      appId: item.appId,
-      title: item.title,
-      developer: 'Steam Geliştiricisi',
-      releaseDate: targetDate,
-      genreTags: ['Steam', 'Co-Op'],
-      steamUrl: item.steamUrl,
-      headerImage: item.headerImage,
-      wishlistTier: 'High (50k-100k)',
-      collisionRisk: 'Medium',
-      releaseStatus: 'upcoming',
-      wishlistEstimate: 'Steam Araması',
-      description: `${item.title} — Steam aramasından listeye eklendi.`,
-      keyMechanics: ['Online Co-Op'],
-      pricingEstimate: item.price,
-    };
+    const known = marketDiscoveryDatabase.find((game) => game.appId === item.appId);
+    const id = createUniqueId('steam', item.appId);
+    const newComp: CompetitorGame = known
+      ? toCompetitor(known, id)
+      : {
+          id,
+          appId: item.appId,
+          title: item.title,
+          developer: 'Steam Geliştiricisi',
+          releaseDate: '', // Steam araması tarih vermiyor
+          genreTags: ['Steam'],
+          steamUrl: item.steamUrl,
+          headerImage: item.headerImage,
+          wishlistTier: 'Emerging (<10k)',
+          collisionRisk: 'Medium',
+          wishlistEstimate: 'Bilinmiyor',
+          description: 'Steam aramasından eklendi. Çıkış tarihini Steam sayfasından kontrol edin.',
+          keyMechanics: [],
+          pricingEstimate: item.price,
+        };
 
     setCompetitors((prev) => [newComp, ...prev]);
     setJustAddedId(item.id);
@@ -361,7 +332,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   const filteredDiscovery = useMemo(() => {
     return marketDiscoveryDatabase.filter((game) => {
       if (discoveryCategory === 'upcoming') {
-        if (game.releaseStatus !== 'upcoming') return false;
+        if (!isUpcomingGame(game, todayStr)) return false;
       } else if (discoveryCategory === 'friendslop') {
         const isF = game.genreTags.some(
           (t) => t.toLowerCase().includes('friendslop') || t.toLowerCase().includes('physics')
@@ -407,7 +378,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 
       return true;
     });
-  }, [discoveryCategory, discoverySearch]);
+  }, [discoveryCategory, discoverySearch, todayStr]);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -453,12 +424,10 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   };
 
   const filtered = competitors.filter((comp) => {
-    const { isRisky } = getCollision(comp.releaseDate, comp.wishlistTier);
+    const { isRisky } = getReleaseTiming(comp, targetDate);
 
     if (filterMode === 'upcoming') {
-      const isUp =
-        comp.releaseStatus === 'upcoming' || (!comp.releaseStatus && comp.releaseDate >= todayStr);
-      if (!isUp) return false;
+      if (!isUpcomingGame(comp, todayStr)) return false;
     }
     if (filterMode === 'risk' && !isRisky) return false;
     if (filterMode === 'safe' && isRisky) return false;
@@ -589,12 +558,19 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 
         {/* Quiet Status Line */}
         <div className="workspace-status-strip">
-          <div className={`quiet-status-pill ${riskyGames.length > 0 ? 'status-warn' : 'status-ok'}`}>
+          <div className={`quiet-status-pill ${riskyGames.length > 0 ? 'status-warn' : possibleRivals.length > 0 ? 'status-maybe' : 'status-ok'}`}>
             {riskyGames.length > 0 ? (
               <>
                 <AlertTriangle size={14} />
                 <span>
                   Dikkat: Hedef tarihinize yakın ({riskyGames.length}) rakip oyun çıkıyor.
+                </span>
+              </>
+            ) : possibleRivals.length > 0 ? (
+              <>
+                <AlertTriangle size={14} />
+                <span>
+                  Aynı dönemde çıkabilir, günü henüz belli değil: {possibleRivals.map((c) => c.title).join(', ')}
                 </span>
               </>
             ) : (
@@ -806,14 +782,12 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
       {activeRadarTab === 'my-radar' && (
         <div className="pro-cards-grid">
           {filtered.map((comp) => {
-            const { isRisky, timeText } = getCollision(comp.releaseDate, comp.wishlistTier);
+            const { isRisky, label, tone } = getReleaseTiming(comp, targetDate);
             const headerImg =
               comp.headerImage ||
               (comp.appId
                 ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${comp.appId}/header.jpg`
                 : null);
-            const isUpcoming =
-              comp.releaseStatus === 'upcoming' || (!comp.releaseStatus && comp.releaseDate >= todayStr);
 
             return (
               <div key={comp.id} className={`calm-game-card ${isRisky ? 'card-warn' : ''}`}>
@@ -842,17 +816,9 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 
                 <div className="calm-card-badges">
                   <span className="calm-badge neutral">
-                    {comp.releaseStatus === 'released'
-                      ? 'Piyasada'
-                      : comp.releaseStatus === 'early_access'
-                      ? 'Erken Erişim'
-                      : isUpcoming
-                      ? 'Çıkacak'
-                      : 'Piyasada'}
+                    {statusLabel(comp, todayStr)}
                   </span>
-                  <span className={`calm-badge ${isRisky ? 'warn' : 'ok'}`}>
-                    {isRisky ? `Çakışma (${timeText})` : `Uygun (${timeText})`}
-                  </span>
+                  <span className={`calm-badge ${tone}`}>{label}</span>
                 </div>
 
                 <p className="pro-card-desc">{comp.description}</p>
@@ -861,7 +827,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
                   <div className="pro-footer-meta">
                     <span className="pro-date-text">
                       <Calendar size={12} />
-                      <span>{comp.releaseDate}</span>
+                      <span>{formatRelease(comp)}</span>
                     </span>
                     {comp.pricingEstimate && (
                       <span className="pro-price-text">{comp.pricingEstimate}</span>
@@ -990,10 +956,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 
           <div className="pro-cards-grid">
             {filteredDiscovery.map((game) => {
-              const { isRisky, isMediumRisk, timeText } = getCollision(
-                game.releaseDate,
-                game.wishlistTier
-              );
+              const { isRisky, label, tone } = getReleaseTiming(game, targetDate);
               const alreadyAdded = isGameTracked(game.title, game.appId);
               const isJustAdded = justAddedId === game.id;
 
@@ -1014,21 +977,9 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 
                   <div className="calm-card-badges">
                     <span className="calm-badge neutral">
-                      {game.releaseStatus === 'released'
-                        ? 'Piyasada'
-                        : game.releaseStatus === 'early_access'
-                        ? 'Erken Erişim'
-                        : 'Çıkacak'}
+                      {statusLabel(game, todayStr)}
                     </span>
-                    <span
-                      className={`calm-badge ${isRisky ? 'warn' : isMediumRisk ? 'medium' : 'ok'}`}
-                    >
-                      {isRisky
-                        ? `Çakışma (${timeText})`
-                        : isMediumRisk
-                        ? `Yakın (${timeText})`
-                        : `Uygun (${timeText})`}
-                    </span>
+                    <span className={`calm-badge ${tone}`}>{label}</span>
                   </div>
 
                   <p className="pro-card-desc">{game.threatAnalysis}</p>
@@ -1037,9 +988,9 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
                     <div className="pro-footer-meta">
                       <span className="pro-date-text">
                         <Calendar size={12} />
-                        <span>{game.releaseDate}</span>
+                        <span>{formatRelease(game)}</span>
                       </span>
-                      <span className="pro-price-text">{game.priceEstimate}</span>
+                      {game.priceEstimate && <span className="pro-price-text">{game.priceEstimate}</span>}
                     </div>
 
                     <div className="pro-footer-actions">
@@ -1118,11 +1069,9 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
                   />
                 </div>
                 <div className="input-group">
-                  <label>Çıkış Tarihi *</label>
+                  <label>Çıkış Tarihi (belli değilse boş bırakın)</label>
                   <input
                     type="date"
-                    required
-                    min={todayStr}
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
                   />

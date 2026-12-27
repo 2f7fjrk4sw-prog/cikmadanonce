@@ -3,6 +3,7 @@ import type { CompetitorGame, ChecklistItem } from '../types';
 import { initialSocialTemplates } from '../data/socialTemplates';
 import { pitchTemplates } from './../data/pitchTemplates';
 import { steamFestivals } from '../data/steamFestivals';
+import { formatRelease, getReleaseTiming } from '../lib/releaseTiming';
 import { 
   FileText, 
   Download, 
@@ -57,12 +58,6 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
 
   // Compile Markdown Document
   const markdownContent = useMemo(() => {
-    const getDiffDays = (dateStr: string) => {
-      const compTime = new Date(dateStr).getTime();
-      const myTime = new Date(targetDate).getTime();
-      return Math.round((compTime - myTime) / (1000 * 60 * 60 * 24));
-    };
-
     const lines: string[] = [];
 
     lines.push(`# 🎮 ${myGameTitle} — Steam Lansman & Pazarlama Raporu`);
@@ -89,13 +84,19 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
       lines.push(`| :--- | :--- | :--- | :--- | :--- | :--- |`);
 
       competitors.forEach((c) => {
-        const diff = getDiffDays(c.releaseDate);
-        const diffText = diff === 0 ? 'Aynı Gün' : diff > 0 ? `+${diff} gün` : `${diff} gün`;
-        const absDiff = Math.abs(diff);
-        const isHighTier = c.wishlistTier === 'Very High (100k+)' || c.wishlistTier === 'High (50k-100k)';
-        const risk = absDiff <= 7 && isHighTier ? '🚨 Kritik Çakışma' : absDiff <= 14 ? '⚠️ Orta Risk' : '🟢 Güvenli';
+        const { diffDays: diff, isRisky, mayCollide } = getReleaseTiming(c, targetDate);
+        const diffText = diff === null ? '—' : diff === 0 ? 'Aynı Gün' : diff > 0 ? `+${diff} gün` : `${diff} gün`;
+        const risk = isRisky
+          ? '🚨 Kritik Çakışma'
+          : mayCollide
+          ? '⚠️ Aynı dönemde çıkabilir'
+          : diff === null
+          ? '❔ Kesin günü yok'
+          : Math.abs(diff) <= 14
+          ? '⚠️ Orta Risk'
+          : '🟢 Güvenli';
 
-        lines.push(`| **${c.title}** | ${c.developer} | ${c.releaseDate} | ${diffText} | ${c.wishlistTier} | ${risk} |`);
+        lines.push(`| **${c.title}** | ${c.developer} | ${formatRelease(c)} | ${diffText} | ${c.wishlistTier} | ${risk} |`);
       });
       lines.push(``);
     }

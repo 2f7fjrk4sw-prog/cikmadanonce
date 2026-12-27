@@ -10,7 +10,8 @@ export interface CompetitorGame {
   id: string;
   title: string;
   developer: string;
-  releaseDate: string; // YYYY-MM-DD
+  releaseDate: string; // YYYY-MM-DD; kesin gün bilinmiyorsa boş
+  releaseWindow?: string; // Kesin gün yoksa dönem: '2027-Q1' ya da '2027'
   genreTags: string[];
   steamUrl?: string;
   wishlistTier: WishlistTier;

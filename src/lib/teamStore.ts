@@ -1,5 +1,5 @@
 import type { TeamDoc, TeamMember, TeamWorkspace } from '../types';
-import { initialCompetitors } from '../data/competitors';
+import { initialCompetitors, refreshCompetitors } from '../data/competitors';
 import { initialChecklist } from '../data/launchChecklist';
 import { initialTeamMembers } from '../data/teamMembers';
 
@@ -45,7 +45,7 @@ export const normalizeDoc = (value: Partial<TeamDoc> | null | undefined, fallbac
   teamName: text(value?.teamName, fallback.teamName, 120),
   myGameTitle: text(value?.myGameTitle, fallback.myGameTitle, 160),
   targetDate: isDate(value?.targetDate) ? value.targetDate : fallback.targetDate,
-  competitors: list(value?.competitors, fallback.competitors),
+  competitors: refreshCompetitors(list(value?.competitors, fallback.competitors)),
   checklist: list(value?.checklist, fallback.checklist),
   teamMembers: list<TeamMember & { passcode?: string }>(value?.teamMembers, fallback.teamMembers).map(
     ({ passcode: _passcode, ...member }) => member

@@ -3,6 +3,7 @@ import { marketingChannels } from './data/marketingChannels';
 import { pitchTemplates } from './data/pitchTemplates';
 import { steamFestivals } from './data/steamFestivals';
 import { signOut } from './lib/auth';
+import { getReleaseTiming } from './lib/releaseTiming';
 
 import { Navbar, type ActiveTab } from './components/Navbar';
 import { RadarSection } from './components/RadarSection';
@@ -61,13 +62,7 @@ function App() {
     return <AuthGate isCheckingSession={!ready} onContinueAsGuest={() => setGuest(true)} />;
   }
 
-  const criticalCollisionsCount = doc.competitors.filter((comp) => {
-    const diffDays = Math.round(
-      (new Date(comp.releaseDate).getTime() - new Date(doc.targetDate).getTime()) / (1000 * 60 * 60 * 24)
-    );
-    const isHighTier = comp.wishlistTier === 'Very High (100k+)' || comp.wishlistTier === 'High (50k-100k)';
-    return Math.abs(diffDays) <= 7 && isHighTier;
-  }).length;
+  const criticalCollisionsCount = doc.competitors.filter((comp) => getReleaseTiming(comp, doc.targetDate).isRisky).length;
 
   const totalTasks = doc.checklist.length;
   const completedTasks = doc.checklist.filter((item) => item.isDone).length;

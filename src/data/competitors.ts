@@ -1,157 +1,63 @@
 import type { CompetitorGame } from '../types';
+import { marketDiscoveryDatabase, type MarketDiscoveryGame } from './marketDiscoveryGames';
 
-export const initialCompetitors: CompetitorGame[] = [
-  {
-    id: 'comp-blight',
-    appId: 1774880,
-    title: 'Blight: Survival',
-    developer: 'Haenir Studio',
-    releaseDate: '2026-12-15',
-    genreTags: ['PvE Action-Horror', 'Medieval Extraction', 'Online Co-Op', 'Roguelite'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'Critical',
-    releaseStatus: 'upcoming',
-    wishlistEstimate: 'Global Steam #12 (800k+ Wishlist)',
-    description: 'Steam genelinde en çok istek listesine (wishlist) eklenen 12. oyun. 4 kişilik orta çağ extraction zombi korku mekaniği.',
-    keyMechanics: ['4 Kişilik Kooperatif Extraction', 'Orta Çağ Zırh & Kılıç Fiziği', 'Parazit Zombi Tehdidi', 'Loot Tahliyesi'],
-    pricingEstimate: '$29.99',
-    steamUrl: 'https://store.steampowered.com/app/1774880/Blight_Survival/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1774880/header.jpg',
-  },
-  {
-    id: 'comp-kingmakers',
-    appId: 2109770,
-    title: 'Kingmakers',
-    developer: 'Redemption Road / tinyBuild',
-    releaseDate: '2026-11-30',
-    genreTags: ['Action Strategy', 'Online Co-Op', 'Third-Person Shooter', 'Physics / Sandbox', 'Funny'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'Critical',
-    releaseStatus: 'upcoming',
-    wishlistEstimate: 'Global Steam Top 20 (650k+ Wishlist)',
-    description: 'Orta çağ ordularına pompalı tüfek ve kamyonetlerle daldığınız viral fragman rekorları kıran 4 kişilik dev co-op yapım.',
-    keyMechanics: ['Zaman Yolculuğu & Modern Silahlar', 'Binlerce Asker Simülasyonu', '4 Kişilik Takım', 'Ragdoll Fizik Kaosu'],
-    pricingEstimate: '$24.99',
-    steamUrl: 'https://store.steampowered.com/app/2109770/Kingmakers/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2109770/header.jpg',
-  },
-  {
-    id: 'comp-repo',
-    appId: 3241660,
-    title: 'R.E.P.O.',
-    developer: 'semiwork',
-    releaseDate: '2026-11-20',
-    genreTags: ['Online Co-Op', 'Extraction', 'Physics', 'Friendslop', 'Proximity Voice'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'Critical',
-    releaseStatus: 'upcoming',
-    wishlistEstimate: '350k+ Wishlist (Friendslop Zirvesi)',
-    description: 'Lethal Company ve Content Warning kitlelerini doğrudan hedefleyen fizik tabanlı 6 kişilik kooperatif tahliye oyunu.',
-    keyMechanics: ['Fizik Tabanlı Eşya Taşıma', '6 Kişilik Co-Op', 'Komik Ragdoll', 'Ses Duyarlı Canavarlar'],
-    pricingEstimate: '$9.99',
-    steamUrl: 'https://store.steampowered.com/app/3241660/REPO/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3241660/header.jpg',
-  },
-  {
-    id: 'comp-bigwalk',
-    appId: 1478500,
-    title: 'Big Walk',
-    developer: 'House House / Panic',
-    releaseDate: '2026-08-04',
-    genreTags: ['Online Co-Op', 'Proximity Voice', 'Open World', 'Exploration', 'Comedy / Chill'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'Low',
-    releaseStatus: 'upcoming',
-    wishlistEstimate: '450k+ Wishlist (Untitled Goose Game Yapımcıları)',
-    description: 'Untitled Goose Game stüdyosunun yeni oyunu. Proximity voice ses sistemi üzerine kurulu 2-12 kişilik açık dünya kooperatif macera.',
-    keyMechanics: ['Mekansal Yakınlık Sesi (Proximity Chat)', 'Grupça Yürüyüş & Keşif', 'Eğlenceli Bulmacalar', '12 Kişilik Lobi'],
-    pricingEstimate: '$19.99',
-    steamUrl: 'https://store.steampowered.com/app/1478500/Big_Walk/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1478500/header.jpg',
-  },
-  {
-    id: 'comp-1',
-    appId: 2963880,
-    title: 'Murky Divers',
-    developer: 'Boba Studios / Oro Interactive',
-    releaseDate: '2026-11-15',
-    genreTags: ['Online Co-Op', 'Proximity Voice', 'Underwater Horror', 'Funny', 'Friendslop'],
-    wishlistTier: 'High (50k-100k)',
-    collisionRisk: 'Critical',
-    releaseStatus: 'early_access',
-    wishlistEstimate: '80k+ Satış & Wishlist',
-    description: 'Terk edilmiş denizaltı laboratuvarlarında arkadaşlarınızla delil temizlediğiniz kaotik co-op korku oyunu.',
-    keyMechanics: ['Yakınlık Sesi (Proximity Chat)', 'Denizaltı Oksijen Yönetimi', 'Komik Ragdoll Ölümleri'],
-    pricingEstimate: '$6.99',
-    steamUrl: 'https://store.steampowered.com/app/2963880/Murky_Divers/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2963880/header.jpg',
-  },
-  {
-    id: 'comp-0',
-    appId: 1966720,
-    title: 'Lethal Company',
-    developer: 'Zeekerss',
-    releaseDate: '2026-11-08',
-    genreTags: ['Online Co-Op', 'Proximity Voice', 'Sci-Fi Horror', 'Extraction', 'Friendslop'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'Critical',
-    releaseStatus: 'early_access',
-    wishlistEstimate: 'Kült Tür Lideri',
-    description: 'Terk edilmiş endüstriyel uydularda hurda toplarken canavarların sesinizden avladığı 4 kişilik kaotik co-op.',
-    keyMechanics: ['Ses Duyarlı Yapay Zeka', 'Ağır Eşya Taşıma', 'Telsiz Mesafesi', 'Komik Ragdoll'],
-    pricingEstimate: '$9.99',
-    steamUrl: 'https://store.steampowered.com/app/1966720/Lethal_Company/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1966720/header.jpg',
-  },
-  {
-    id: 'comp-3',
-    appId: 2881650,
-    title: 'Content Warning',
-    developer: 'Landfall Games',
-    releaseDate: '2026-11-28',
-    genreTags: ['Co-op', 'Horror Comedy', 'Streaming & Viral', 'Proximity Voice'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'High',
-    releaseStatus: 'released',
-    wishlistEstimate: '2.2M+ İndirme / Referans',
-    description: 'Korkunç yaratıkları videoya çekip SpookTube platformunda viral olmaya çalıştığınız 4 kişilik co-op komedi korku.',
-    keyMechanics: ['Kamera Kaydı & Fener', 'Sesli Çığlıklar', 'Viral İzlenme Kotası'],
-    pricingEstimate: '$7.99',
-    steamUrl: 'https://store.steampowered.com/app/2881650/Content_Warning/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2881650/header.jpg',
-  },
-  {
-    id: 'comp-5',
-    appId: 2567870,
-    title: 'Chained Together',
-    developer: 'Anegar Games',
-    releaseDate: '2026-12-05',
-    genreTags: ['Online Co-Op', 'Chained Together Ekolü', 'Platformer', 'Physics'],
-    wishlistTier: 'High (50k-100k)',
-    collisionRisk: 'Medium',
-    releaseStatus: 'released',
-    wishlistEstimate: '500k+ Satış',
-    description: 'Birbirine zincirle bağlı 4 arkadaşın cehennemin dibinden tırmanmaya çalıştığı öfke ve kahkaha oyunu.',
-    keyMechanics: ['Birlikte Zincire Bağlı Olma', 'Öfke Tetikleyici Fizik', 'Yüksekten Düşme Kaosu'],
-    pricingEstimate: '$5.99',
-    steamUrl: 'https://store.steampowered.com/app/2567870/Chained_Together/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2567870/header.jpg',
-  },
-  {
-    id: 'comp-4',
-    appId: 3097560,
-    title: "Liar's Bar",
-    developer: 'Curve Animation',
-    releaseDate: '2026-12-20',
-    genreTags: ['Online Co-Op', 'Social Deduction', 'Casual', 'Funny'],
-    wishlistTier: 'Very High (100k+)',
-    collisionRisk: 'High',
-    releaseStatus: 'early_access',
-    wishlistEstimate: '1M+ Satış & Wishlist',
-    description: 'Bataklıkta bir barda arkadaşlarınızla Rus ruleti ve poker oynayarak blöf yaptığınız karanlık komedi oyunu.',
-    keyMechanics: ['Sosyal Çıkarım (Blöf)', 'Rus Ruleti', 'Zar & Kart Mekaniği'],
-    pricingEstimate: '$6.99',
-    steamUrl: 'https://store.steampowered.com/app/3097560/Liars_Bar/',
-    headerImage: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3097560/header.jpg',
-  },
+/** Her ekibin takip listesinde hazır gelen oyunlar. Bilgileri marketDiscoveryGames.ts dosyasından alınır. */
+const TRACKED_APP_IDS = [
+  4534960, // Dear Passengers
+  4258290, // We Are So Cooked
+  5604610, // ALL PASSENGERS BUCKLE UP
+  4900890, // Grr Grr Gnomes
+  5473280, // Pigeon Gang
+  4228630, // QUIET
+  4717620, // CHUMS
+  4292220, // Poopnauts
+  2109770, // Kingmakers
+  1774880, // Blight: Survival
 ];
+
+const STOCK_PREFIX = 'comp-';
+
+export const toCompetitor = (game: MarketDiscoveryGame, id: string): CompetitorGame => ({
+  id,
+  appId: game.appId,
+  title: game.title,
+  developer: game.developer,
+  releaseDate: game.releaseDate,
+  releaseWindow: game.releaseWindow,
+  genreTags: game.genreTags,
+  steamUrl: game.steamUrl,
+  headerImage: game.headerImage,
+  wishlistTier: game.wishlistTier,
+  collisionRisk: 'Medium',
+  releaseStatus: game.releaseStatus,
+  wishlistEstimate: game.wishlistEstimate,
+  description: game.threatAnalysis,
+  keyMechanics: game.mechanics,
+  pricingEstimate: game.priceEstimate,
+});
+
+const gameByAppId = new Map(marketDiscoveryDatabase.map((game) => [String(game.appId), game]));
+
+export const initialCompetitors: CompetitorGame[] = TRACKED_APP_IDS.flatMap((appId) => {
+  const game = gameByAppId.get(String(appId));
+  return game ? [toCompetitor(game, `${STOCK_PREFIX}${appId}`)] : [];
+});
+
+const stockAppIds = new Set(TRACKED_APP_IDS.map(String));
+
+/**
+ * Kayıtlı listedeki hazır oyunları güncel listeyle değiştirir, öneriden ya da Steam aramasından
+ * eklenenlerin bilgilerini tazeler. Elle eklenen oyunlara dokunmaz.
+ */
+export const refreshCompetitors = (saved: CompetitorGame[]): CompetitorGame[] => {
+  const hasStock = saved.some((game) => game.id.startsWith(STOCK_PREFIX));
+  const added = saved.flatMap((game) => {
+    if (game.id.startsWith(STOCK_PREFIX)) return [];
+    if (!/^(imported|steam)-/.test(game.id)) return [game];
+    const appId = String(game.appId ?? '');
+    if (hasStock && stockAppIds.has(appId)) return [];
+    const current = gameByAppId.get(appId);
+    return [current ? toCompetitor(current, game.id) : game];
+  });
+  return hasStock ? [...added, ...initialCompetitors] : added;
+};
