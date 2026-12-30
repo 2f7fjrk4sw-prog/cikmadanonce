@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import type { AppUser, OnlineUserPresence, TeamMember, TeamWorkspace } from '../types';
 import { formatDay } from '../lib/dates';
+import { localToday } from '../lib/steamCalendar';
+import { defaultTargetDate } from '../lib/teamStore';
 import { CopyButton } from './CopyButton';
 import { Modal } from './Modal';
 
@@ -56,7 +58,10 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newTeamName, setNewTeamName] = useState('');
   const [newGameTitle, setNewGameTitle] = useState('');
-  const [newTargetDate, setNewTargetDate] = useState(activeTeam.targetDate);
+  // Açık ekibin hedefi geçmişte kaldıysa yeni ekibe taşınmaz.
+  const [today] = useState(localToday);
+  const startDate = activeTeam.targetDate >= today ? activeTeam.targetDate : defaultTargetDate();
+  const [newTargetDate, setNewTargetDate] = useState(startDate);
   const [isCreating, setIsCreating] = useState(false);
 
   const [joinCode, setJoinCode] = useState('');
@@ -87,7 +92,7 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
     await onCreateTeam({
       teamName: newTeamName.trim(),
       gameTitle: newGameTitle.trim(),
-      targetDate: newTargetDate || activeTeam.targetDate,
+      targetDate: newTargetDate || startDate,
     });
     setIsCreating(false);
     setNewTeamName('');
@@ -324,7 +329,12 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
               </label>
               <label>
                 Hedef çıkış
-                <input type="date" value={newTargetDate} onChange={(e) => setNewTargetDate(e.target.value)} />
+                <input
+                  type="date"
+                  min={today}
+                  value={newTargetDate}
+                  onChange={(e) => setNewTargetDate(e.target.value)}
+                />
               </label>
             </div>
             <div className="form-end">

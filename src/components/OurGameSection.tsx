@@ -240,7 +240,8 @@ export const OurGameSection: React.FC<OurGameSectionProps> = ({
   const needsCount = info?.followers === null && latest?.id !== today;
   const genres = (info?.tags ?? []).map(genreLabel).filter((label) => !!label).slice(0, 3);
   const isUpcoming = info?.releaseStatus === 'upcoming';
-  const steamDate = info && isUpcoming && info.releaseDate && info.releaseDate !== targetDate ? info.releaseDate : null;
+  const steamDate =
+    info && isUpcoming && info.releaseDate >= today && info.releaseDate !== targetDate ? info.releaseDate : null;
   const shownWeeks = showAllWeeks ? weeks : weeks.slice(0, WEEKS_SHOWN);
 
   return (

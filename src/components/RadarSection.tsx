@@ -31,6 +31,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   const [today] = useState(localToday);
   const [view, setView] = useState<'list' | 'find'>('list');
   const [draftDate, setDraftDate] = useState<string | null>(null);
+  const [isPastPick, setIsPastPick] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Elle ekleme formu
@@ -44,7 +45,11 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   const changeDate = (value: string) => {
     setDraftDate(value);
     // Yıl yazılırken oluşan 0002 gibi yarım tarihler kaydedilmez.
-    if (value >= '2020') setTargetDate(value);
+    if (value < '1000') return;
+    // `min` yalnızca takvimi kısıtlar; elle yazılan geçmiş gün burada durdurulur.
+    const isPastDay = value < localToday();
+    setIsPastPick(isPastDay);
+    if (!isPastDay) setTargetDate(value);
   };
 
   const risky = competitors.filter((c) => getReleaseTiming(c, targetDate).isRisky);
@@ -183,12 +188,18 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
           <input
             id="target-date-input"
             type="date"
+            min={today}
             value={draftDate ?? targetDate}
             onChange={(e) => changeDate(e.target.value)}
             onBlur={() => setDraftDate(null)}
           />
           <span className="mute">{weekday(targetDate)}</span>
         </div>
+        {isPastPick && (
+          <p className="notice" role="alert">
+            Geçmiş bir gün seçilemez. Hedefiniz {formatDay(targetDate)} olarak kaldı.
+          </p>
+        )}
         <p className={warning ? 'verdict warn' : 'verdict'} role="status">
           {warning ?? 'Bu tarihte takip ettiğiniz büyük bir oyun ya da bilinen bir Steam indirimi yok.'}
         </p>
@@ -200,6 +211,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
               className="link"
               onClick={() => {
                 setDraftDate(null);
+                setIsPastPick(false);
                 setTargetDate(suggestion);
               }}
             >
