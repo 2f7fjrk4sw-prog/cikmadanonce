@@ -15,10 +15,9 @@
    - 🚨 Kritik Risk (±7 gün mesafedeki yüksek istek listeli rakipler), 🟡 Orta Risk ve 🟢 Güvenli Çıkış pencereleri.
    - Yeni keşfedilen rakip oyunları radara ekleme/silme (yerel hafızaya kaydedilir).
 
-2. **📱 Instagram & TikTok Duyuru ve Kanca Stüdyosu (`SocialMediaSection`):**
-   - 0-3 saniye kanca (hook) senaryoları (kapı kapatma, uzaklaşan ses komedisi).
-   - Resmi lansman Reels/TikTok video akışı.
-   - Tek tıkla kopyalanabilir gönderi açıklamaları ve trend hashtag paketleri.
+2. **Türe göre rakip bulma (`FindGamesView`):**
+   - 87 türden biri ya da ikisi seçilir; o türün çıkacak oyunları Steam'den, en çok beklenenlerden başlayarak gelir.
+   - Hedef haftayla çakışanlar işaretlenir, istenen oyun takip listesine eklenir.
 
 3. **📢 Tanıtım Kanalları Dizini (`MarketingSection`):**
    - Reddit (`r/IndieGaming`, `r/coopgaming`, `r/playmygame`), Discord ağları, Twitch co-op yayıncıları ve basın listesi.

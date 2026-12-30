@@ -53,7 +53,7 @@ export const initialChecklist: ChecklistItem[] = [
         'Ekranın ortasına renkli ve kelime kelime ekranda patlayan altyazılar yerleştirin.',
         'Haftada en az 3 video paylaşarak hangi formatın organik etkileşim aldığını keşfedin.',
       ],
-      proTip: 'Sitemizdeki "Instagram & TikTok" sekmesindeki hazır kanca (hook) senaryolarını birebir video şablonu olarak kullanabilirsiniz.',
+      proTip: 'Oyunun en komik ya da en şaşırtıcı anını videonun ilk iki saniyesine koyun; aynı anı iki farklı girişle paylaşıp hangisinin daha çok izlendiğine bakın.',
       toolsOrLinks: 'CapCut / Premiere Pro, OBS Studio',
     },
   },

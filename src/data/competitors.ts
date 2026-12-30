@@ -46,18 +46,22 @@ export const initialCompetitors: CompetitorGame[] = TRACKED_APP_IDS.flatMap((app
 const stockAppIds = new Set(TRACKED_APP_IDS.map(String));
 
 /**
- * Kayıtlı listedeki hazır oyunları güncel listeyle değiştirir, öneriden ya da Steam aramasından
- * eklenenlerin bilgilerini tazeler. Elle eklenen oyunlara dokunmaz.
+ * Kayıtlı listedeki hazır oyunların, öneriden ve Steam'den eklenenlerin bilgilerini tazeler.
+ * Hazır oyunlar değiştiyse yenileriyle değiştirir; kullanıcının çıkardığı hazır oyunu geri getirmez.
+ * Elle eklenen oyunlara dokunmaz.
  */
 export const refreshCompetitors = (saved: CompetitorGame[]): CompetitorGame[] => {
-  const hasStock = saved.some((game) => game.id.startsWith(STOCK_PREFIX));
+  const stockIds = saved.filter((game) => game.id.startsWith(STOCK_PREFIX)).map((game) => game.id);
+  const isCurrent = stockIds.every((id) => stockAppIds.has(id.slice(STOCK_PREFIX.length)));
+  const stock = stockIds.length === 0 ? [] : initialCompetitors.filter((game) => !isCurrent || stockIds.includes(game.id));
+  const shown = new Set(stock.map((game) => String(game.appId)));
   const added = saved.flatMap((game) => {
     if (game.id.startsWith(STOCK_PREFIX)) return [];
     if (!/^(imported|steam)-/.test(game.id)) return [game];
     const appId = String(game.appId ?? '');
-    if (hasStock && stockAppIds.has(appId)) return [];
+    if (shown.has(appId)) return [];
     const current = gameByAppId.get(appId);
     return [current ? toCompetitor(current, game.id) : game];
   });
-  return hasStock ? [...added, ...initialCompetitors] : added;
+  return [...added, ...stock];
 };

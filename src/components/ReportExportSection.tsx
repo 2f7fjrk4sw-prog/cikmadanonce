@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
 import type { CompetitorGame, ChecklistItem } from '../types';
-import { initialSocialTemplates } from '../data/socialTemplates';
 import { pitchTemplates } from './../data/pitchTemplates';
 import { localToday, upcomingFestivals } from '../lib/steamCalendar';
 import { formatRelease, getReleaseTiming } from '../lib/releaseTiming';
@@ -37,7 +36,6 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   const [includeRadar, setIncludeRadar] = useState(true);
   const [includeChecklist, setIncludeChecklist] = useState(true);
   const [includeChecklistGuides, setIncludeChecklistGuides] = useState(true);
-  const [includeSocial, setIncludeSocial] = useState(true);
   const [includePitch, setIncludePitch] = useState(true);
   const [includeFestivals, setIncludeFestivals] = useState(true);
 
@@ -130,27 +128,7 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
       });
     }
 
-    // 4. Social Media
-    if (includeSocial) {
-      lines.push(`## Video fikirleri`);
-      lines.push(``);
-
-      initialSocialTemplates.forEach((tpl) => {
-        lines.push(`### ${tpl.title}`);
-        lines.push(`- Ekrandaki yazı: "${tpl.hookText.replace(/\[Oyun Adı\]/g, myGameTitle)}"`);
-        lines.push(`- Ses: ${tpl.audioIdea}`);
-        lines.push(`- Video:`);
-        tpl.videoScenario.replace(/\[Fiyat\]/g, '6.99').split('\n').forEach((sc) => {
-          lines.push(`  ${sc}`);
-        });
-        lines.push(`- Paylaşım metni:`);
-        lines.push(`> ${tpl.captionTemplate.replace(/\[Oyun Adı\]/g, myGameTitle).replace(/\[Fiyat\]/g, '6.99').split('\n').join('\n> ')}`);
-        lines.push(`- Etiketler: ${tpl.hashtags.join(' ')}`);
-        lines.push(``);
-      });
-    }
-
-    // 5. Pitch Templates
+    // 4. Pitch Templates
     if (includePitch) {
       lines.push(`## Hazır mesajlar`);
       pitchTemplates.slice(0, 3).forEach((tpl) => {
@@ -169,7 +147,7 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
       });
     }
 
-    // 6. Steam Festivals
+    // 5. Steam Festivals
     if (includeFestivals) {
       lines.push(`## Steam takvimi`);
       upcomingFestivals(localToday()).forEach((f) => {
@@ -192,7 +170,6 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
     includeRadar,
     includeChecklist,
     includeChecklistGuides,
-    includeSocial,
     includePitch,
     includeFestivals,
   ]);
@@ -272,7 +249,6 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
     { label: 'Rakip oyunlar', value: includeRadar, set: setIncludeRadar },
     { label: 'Yapılacaklar', value: includeChecklist, set: setIncludeChecklist },
     { label: 'Görevlerin adımları', value: includeChecklistGuides, set: setIncludeChecklistGuides },
-    { label: 'Video fikirleri', value: includeSocial, set: setIncludeSocial },
     { label: 'Hazır mesajlar', value: includePitch, set: setIncludePitch },
     { label: 'Steam takvimi', value: includeFestivals, set: setIncludeFestivals },
   ];

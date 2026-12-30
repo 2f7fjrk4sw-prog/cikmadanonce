@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import type { MarketingChannel, PitchTemplate } from '../types';
-import { SocialMediaSection } from './SocialMediaSection';
 import { MarketingSection } from './MarketingSection';
 import { PitchStudioSection } from './PitchStudioSection';
 
@@ -12,7 +11,6 @@ interface PromotionHubSectionProps {
 }
 
 const VIEWS = [
-  { id: 'social', label: 'Video fikirleri' },
   { id: 'channels', label: 'Nerede paylaşılır' },
   { id: 'pitch', label: 'Hazır mesajlar' },
 ] as const;
@@ -23,7 +21,7 @@ export const PromotionHubSection: React.FC<PromotionHubSectionProps> = ({
   channels,
   pitchTemplates,
 }) => {
-  const [view, setView] = useState<(typeof VIEWS)[number]['id']>('social');
+  const [view, setView] = useState<(typeof VIEWS)[number]['id']>('channels');
   const [price, setPrice] = useState('6.99');
 
   return (
@@ -41,7 +39,6 @@ export const PromotionHubSection: React.FC<PromotionHubSectionProps> = ({
         </div>
       </div>
 
-      {view === 'social' && <SocialMediaSection gameTitle={myGameTitle} price={price} setPrice={setPrice} />}
       {view === 'channels' && <MarketingSection channels={channels} />}
       {view === 'pitch' && (
         <PitchStudioSection

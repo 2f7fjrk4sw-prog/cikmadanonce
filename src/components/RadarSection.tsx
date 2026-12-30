@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import type { CompetitorGame, GameReleaseStatus, WishlistTier } from '../types';
-import { marketDiscoveryDatabase, type MarketDiscoveryGame } from '../data/marketDiscoveryGames';
-import { toCompetitor } from '../data/competitors';
 import { daysBetween, formatDay, weekday } from '../lib/dates';
-import { formatRelease, getReleaseTiming, isUpcomingGame } from '../lib/releaseTiming';
+import { byRelease, describeDistance, formatRelease, getReleaseTiming } from '../lib/releaseTiming';
 import { localToday, saleOn, upcomingFestivals } from '../lib/steamCalendar';
 import { getSteamAppId, getSteamLink } from '../lib/steamLinks';
 import { suggestDate } from '../lib/suggestDate';
+import { FindGamesView } from './FindGamesView';
+import { GameRow } from './GameRow';
 import { Modal } from './Modal';
 
 interface RadarSectionProps {
@@ -17,89 +17,6 @@ interface RadarSectionProps {
   myGameTitle: string;
   onOpenTeamModal: () => void;
 }
-
-interface LiveSteamItem {
-  id: string;
-  appId: number;
-  title: string;
-  steamUrl: string;
-  headerImage: string;
-  tinyImage: string;
-  price: string;
-}
-
-type Genre = 'upcoming' | 'all' | 'physics' | 'voice' | 'horror' | 'shooter' | 'social';
-
-const GENRES: { id: Genre; label: string; tags: string[] }[] = [
-  { id: 'upcoming', label: 'Çıkacak oyunlar', tags: [] },
-  { id: 'all', label: 'Bütün oyunlar', tags: [] },
-  { id: 'physics', label: 'Fizik tabanlı', tags: ['friendslop', 'physics'] },
-  { id: 'voice', label: 'Yakınlık sesi', tags: ['proximity', 'voice'] },
-  { id: 'horror', label: 'Korku', tags: ['horror'] },
-  { id: 'shooter', label: 'Nişancı', tags: ['shooter', 'extraction'] },
-  { id: 'social', label: 'Parti', tags: ['social', 'funny', 'casual'] },
-];
-
-const createUniqueId = (prefix: string, seed?: number | string): string => {
-  const time = Date.now();
-  const rand = Math.random().toString(36).slice(2, 6);
-  return seed ? `${prefix}-${seed}-${time}` : `${prefix}-${time}-${rand}`;
-};
-
-const isAddedByUser = (id: string): boolean => /^(custom|imported|steam)-/.test(id);
-
-type AnyGame = CompetitorGame | MarketDiscoveryGame;
-
-/** Günü belli olmayan oyun, bildirilen dönemin sonuna sıralanır. */
-const releaseKey = (game: AnyGame): string => {
-  if (game.releaseDate) return game.releaseDate;
-  const [year, quarter] = (game.releaseWindow || '9999').split('-Q');
-  return `${year}-${quarter ? String(Number(quarter) * 3).padStart(2, '0') : '12'}-99`;
-};
-
-const byRelease = (a: AnyGame, b: AnyGame): number => releaseKey(a).localeCompare(releaseKey(b));
-
-interface GameRowProps {
-  title: string;
-  developer: string;
-  description?: string;
-  link: string;
-  image?: string;
-  when: string;
-  note?: string;
-  isWarning?: boolean;
-  children?: React.ReactNode;
-}
-
-const GameRow: React.FC<GameRowProps> = ({
-  title, developer, description, link, image, when, note, isWarning, children,
-}) => (
-  <li className="game-row">
-    <div className="game-when">{when}</div>
-    <div className="game-art">
-      {image && (
-        <img
-          src={image}
-          alt=""
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-        />
-      )}
-    </div>
-    <div className="game-text">
-      <h3>
-        <a href={link} target="_blank" rel="noreferrer">{title}</a> <span>{developer}</span>
-      </h3>
-      {description && <p>{description}</p>}
-    </div>
-    <div className="game-side">
-      {note && <span className={isWarning ? 'warn' : ''}>{note}</span>}
-      {children}
-    </div>
-  </li>
-);
 
 export const RadarSection: React.FC<RadarSectionProps> = ({
   competitors,
@@ -113,13 +30,6 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   const [view, setView] = useState<'list' | 'find'>('list');
   const [draftDate, setDraftDate] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
-
-  // Oyun bulma
-  const [genre, setGenre] = useState<Genre>('upcoming');
-  const [query, setQuery] = useState('');
-  const [liveResults, setLiveResults] = useState<LiveSteamItem[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchMessage, setSearchMessage] = useState<string | null>(null);
 
   // Elle ekleme formu
   const [newTitle, setNewTitle] = useState('');
@@ -166,78 +76,6 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
     { date: targetDate, order: 0, mine: true },
   ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
 
-  const isTracked = (title: string, appId?: number | string) => {
-    const clean = title.trim().toLowerCase();
-    return competitors.some(
-      (c) => (appId && c.appId && String(c.appId) === String(appId)) || c.title.trim().toLowerCase() === clean
-    );
-  };
-
-  const track = (game: MarketDiscoveryGame) => {
-    if (isTracked(game.title, game.appId)) return;
-    setCompetitors((prev) => [toCompetitor(game, createUniqueId('imported', game.appId)), ...prev]);
-  };
-
-  const trackLive = (item: LiveSteamItem) => {
-    if (isTracked(item.title, item.appId)) return;
-    const known = marketDiscoveryDatabase.find((game) => game.appId === item.appId);
-    const id = createUniqueId('steam', item.appId);
-    const added: CompetitorGame = known
-      ? toCompetitor(known, id)
-      : {
-          id,
-          appId: item.appId,
-          title: item.title,
-          developer: '',
-          releaseDate: '', // Steam araması tarih vermiyor
-          genreTags: ['Steam'],
-          steamUrl: item.steamUrl,
-          headerImage: item.headerImage,
-          wishlistTier: 'Emerging (<10k)',
-          collisionRisk: 'Medium',
-          wishlistEstimate: 'Bilinmiyor',
-          description: 'Steam aramasından eklendi. Çıkış tarihini Steam sayfasından kontrol edin.',
-          keyMechanics: [],
-          pricingEstimate: item.price,
-        };
-    setCompetitors((prev) => [added, ...prev]);
-  };
-
-  const searchSteam = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const term = query.trim();
-    if (!term) return;
-    setIsSearching(true);
-    setSearchMessage(null);
-    try {
-      const response = await fetch(`/api/steam-search?term=${encodeURIComponent(term)}`);
-      if (!response.ok) throw new Error(String(response.status));
-      const data = await response.json();
-      const items: LiveSteamItem[] = Array.isArray(data.items) ? data.items : [];
-      setLiveResults(items);
-      if (items.length === 0) setSearchMessage(`Steam'de "${term}" için sonuç çıkmadı.`);
-    } catch (err) {
-      console.warn('Steam araması başarısız:', err);
-      setLiveResults([]);
-      setSearchMessage("Steam'e şu an ulaşılamıyor. Aşağıda hazır liste var.");
-    } finally {
-      setIsSearching(false);
-    }
-  };
-
-  const found = useMemo(() => {
-    const tags = GENRES.find((g) => g.id === genre)?.tags ?? [];
-    const q = query.trim().toLowerCase();
-    return marketDiscoveryDatabase
-      .filter((game) => {
-        if (genre === 'upcoming' && !isUpcomingGame(game, today)) return false;
-        if (tags.length > 0 && !game.genreTags.some((t) => tags.some((tag) => t.toLowerCase().includes(tag)))) return false;
-        if (!q) return true;
-        return [game.title, game.developer, ...game.genreTags, ...game.mechanics].some((t) => t.toLowerCase().includes(q));
-      })
-      .sort(byRelease);
-  }, [genre, query, today]);
-
   const addByHand = (e: React.FormEvent) => {
     e.preventDefault();
     const title = newTitle.trim();
@@ -246,7 +84,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
     const appId = getSteamAppId(steamUrl);
     setCompetitors((prev) => [
       {
-        id: createUniqueId('custom'),
+        id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         appId: appId ? parseInt(appId, 10) : undefined,
         title,
         developer: '',
@@ -274,13 +112,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
   };
 
   const renderTracked = (game: CompetitorGame) => {
-    const { diffDays, isRisky, mayCollide, tone } = getReleaseTiming(game, targetDate);
-    let note: string | undefined;
-    if (!isPast(game) && diffDays !== null) {
-      note = diffDays === 0 ? 'Sizinle aynı gün' : `sizden ${Math.abs(diffDays)} gün ${diffDays > 0 ? 'sonra' : 'önce'}`;
-    } else if (mayCollide) {
-      note = 'aynı dönemde';
-    }
+    const { isRisky, tone } = getReleaseTiming(game, targetDate);
     return (
       <GameRow
         key={game.id}
@@ -295,30 +127,20 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
             : undefined)
         }
         when={game.releaseDate ? formatDay(game.releaseDate) : formatRelease(game)}
-        note={note}
+        note={isPast(game) ? undefined : describeDistance(game, targetDate)}
         isWarning={isRisky || tone === 'medium'}
       >
-        {isAddedByUser(game.id) && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => setCompetitors((prev) => prev.filter((c) => c.id !== game.id))}
-          >
-            Çıkar
-          </button>
-        )}
+        <button
+          type="button"
+          className="link"
+          aria-label={`${game.title} oyununu listeden çıkar`}
+          onClick={() => setCompetitors((prev) => prev.filter((c) => c.id !== game.id))}
+        >
+          Çıkar
+        </button>
       </GameRow>
     );
   };
-
-  const trackButton = (tracked: boolean, onClick: () => void) =>
-    tracked ? (
-      <span>Listenizde</span>
-    ) : (
-      <button type="button" className="btn track-btn" onClick={onClick}>
-        Takibe al
-      </button>
-    );
 
   return (
     <>
@@ -380,7 +202,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
             Takip listesi ({competitors.length})
           </button>
           <button type="button" aria-pressed={view === 'find'} onClick={() => setView('find')}>
-            Oyun ekle
+            Rakip bul
           </button>
         </div>
       </div>
@@ -424,68 +246,14 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
       )}
 
       {view === 'find' && (
-        <>
-          <form className="find-bar" onSubmit={searchSteam}>
-            <input
-              type="search"
-              aria-label="Oyun ara"
-              placeholder="Oyun adı"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <button type="submit" className="btn" disabled={isSearching || !query.trim()}>
-              {isSearching ? 'Aranıyor' : "Steam'de ara"}
-            </button>
-            <select aria-label="Tür" value={genre} onChange={(e) => setGenre(e.target.value as Genre)}>
-              {GENRES.map((g) => (
-                <option key={g.id} value={g.id}>{g.label}</option>
-              ))}
-            </select>
-            <button type="button" className="link" onClick={() => setShowAddModal(true)}>
-              Elle ekle
-            </button>
-          </form>
-
-          {searchMessage && <p className="mute" role="status">{searchMessage}</p>}
-
-          {liveResults.length > 0 && (
-            <>
-              <h2>Steam sonuçları</h2>
-              <ul className="games">
-                {liveResults.map((item) => (
-                  <GameRow
-                    key={item.id}
-                    title={item.title}
-                    developer=""
-                    link={item.steamUrl}
-                    image={item.headerImage}
-                    when={item.price}
-                  >
-                    {trackButton(isTracked(item.title, item.appId), () => trackLive(item))}
-                  </GameRow>
-                ))}
-              </ul>
-              <h2>Hazır liste</h2>
-            </>
-          )}
-
-          <ul className="games">
-            {found.map((game) => (
-              <GameRow
-                key={game.id}
-                title={game.title}
-                developer={game.developer}
-                description={game.threatAnalysis}
-                link={game.steamUrl}
-                image={game.headerImage}
-                when={game.releaseDate ? formatDay(game.releaseDate) : formatRelease(game)}
-              >
-                {trackButton(isTracked(game.title, game.appId), () => track(game))}
-              </GameRow>
-            ))}
-          </ul>
-          {found.length === 0 && <p className="mute">Hazır listede eşleşen oyun yok. Steam'de arayabilir ya da elle ekleyebilirsiniz.</p>}
-        </>
+        <FindGamesView
+          competitors={competitors}
+          onTrack={(game) => setCompetitors((prev) => [game, ...prev])}
+          targetDate={targetDate}
+          today={today}
+          myGameTitle={myGameTitle}
+          onAddByHand={() => setShowAddModal(true)}
+        />
       )}
 
       {showAddModal && (

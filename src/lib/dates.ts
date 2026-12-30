@@ -9,6 +9,10 @@ const toLocal = (date: string): Date => {
 export const formatDay = (date: string): string =>
   date ? toLocal(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
+/** 2027-05 → Mayıs 2027 */
+export const formatMonth = (month: string): string =>
+  toLocal(`${month}-01`).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+
 /** Salı */
 export const weekday = (date: string): string =>
   date ? toLocal(date).toLocaleDateString('tr-TR', { weekday: 'long' }) : '';

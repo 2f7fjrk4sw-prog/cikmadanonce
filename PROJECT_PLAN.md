@@ -55,7 +55,7 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
   - [x] Basın ve oyun haber siteleri için resmi bülten şablonu
   - [x] Reddit hikaye formatında lansman gönderisi
   - [x] Discord @everyone hype duyurusu
-- [x] **Instagram & TikTok Duyuru Stüdyosu:**
+- [x] **Instagram & TikTok Duyuru Stüdyosu** (30 Aralık 2026'da kaldırıldı; yerine her tür için "Rakip bul" geldi)**:**
   - [x] 0-3 saniye kanca (hook) senaryoları
   - [x] Resmi lansman Reels/TikTok video akışı
   - [x] Instagram Story & anket fikirleri

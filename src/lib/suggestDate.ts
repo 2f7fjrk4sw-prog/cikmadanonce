@@ -1,6 +1,6 @@
 import type { CompetitorGame } from '../types';
 import { marketDiscoveryDatabase } from '../data/marketDiscoveryGames';
-import { isBigGame, quarterOf } from './releaseTiming';
+import { isBigGame, isWindowAround } from './releaseTiming';
 import { saleOn } from './steamCalendar';
 
 const DAY = 1000 * 60 * 60 * 24;
@@ -34,8 +34,8 @@ export const suggestDate = (competitors: CompetitorGame[], targetDate: string, t
       else if (distance <= 14) penalty += isBigGame(game) ? 25 : 10;
     }
 
-    // Günü belli olmayan büyük oyunlar, çıkacakları çeyreği biraz daha riskli yapar.
-    if (bigUndated.some((game) => game.releaseWindow === quarterOf(date))) penalty += 20;
+    // Günü belli olmayan büyük oyunlar, çıkacakları dönemi biraz daha riskli yapar.
+    if (bigUndated.some((game) => isWindowAround(game.releaseWindow, date))) penalty += 20;
 
     const score = Math.max(0, 100 - penalty);
     if (score > bestScore && nearest >= 10) {

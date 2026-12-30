@@ -431,6 +431,25 @@ input[type='checkbox']:checked {
 }
 .find-bar select {
   width: auto;
+  max-width: 100%;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.find-note {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 20px;
+  max-width: 68ch;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 24px;
 }
 
 /* ---------- Yapılacaklar ---------- */
@@ -509,23 +528,6 @@ input[type='checkbox']:checked {
 }
 
 /* ---------- Tanıtım ---------- */
-.intro-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 18px;
-}
-.inline-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-}
-.inline-field input {
-  width: 80px !important;
-}
 .folds {
   border-top: 2px solid var(--ink);
 }
@@ -833,7 +835,7 @@ pre {
     min-height: 44px;
   }
   .game-row {
-    grid-template-columns: 108px minmax(0, 1fr) auto;
+    grid-template-columns: 108px minmax(0, 1fr);
     gap: 2px 12px;
     align-items: start;
   }
@@ -854,9 +856,25 @@ pre {
   }
   .game-side {
     min-width: 0;
-    order: 2;
-    grid-column: 3;
+    order: 4;
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
     font-size: 15px;
+  }
+  .game-side:empty {
+    display: none;
+  }
+  .pick {
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+  .find-bar .pick select {
+    width: 100%;
   }
   .game-text {
     order: 3;

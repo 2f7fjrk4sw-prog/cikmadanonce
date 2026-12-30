@@ -13,7 +13,7 @@
 * **Uygulamanın Amacı:**
   1. Steam üzerinde benzer/rakip oyunların çıkış tarihlerini izlemek ve çıkış çakışması (release collision) risklerini dinamik olarak hesaplamak.
   2. Oyunu hangi topluluklarda ve kanallarda (Reddit, Discord, TikTok, Instagram, Twitch, YouTube, Steam Festivalleri, Basın) nasıl pazarlayabileceğine dair net bir rehber ve veritabanı sunmak.
-  3. TikTok ve Instagram Reels için hazır kanca (hook) senaryoları, video akışları ve tek tıkla kopyalanabilir açıklamalar sağlamak.
+  3. Her türden geliştiricinin, kendi türündeki çıkacak rakipleri Steam'den görüp takibe alabilmesini sağlamak.
   4. Yayıncılara 4'lü key gönderme şablonları, pitch oluşturucu, canlı metin üretici ve interaktif lansman kontrol listesi sağlamak.
   5. Lansman kontrol listesindeki her madde için **adım adım yapılış kılavuzu, püf noktaları ve araç referansları** sunmak.
   6. Steam mevsimsel indirimleri ve Steam Next Fest dönemlerinde lansman blackout analizleri sunmak.
@@ -31,8 +31,9 @@ oyun-haberleri/
 │   ├── components/
 │   │   ├── AuthGate.tsx           # Giriş, kayıt ve hesapsız devam ekranı
 │   │   ├── Navbar.tsx             # Üst menü: ekip, sekmeler, şifre ve çıkış
-│   │   ├── RadarSection.tsx       # Hedef tarih ve tarihe göre sıralı çıkış takvimi, oyun ekleme
-│   │   ├── SocialMediaSection.tsx # Video fikirleri ve paylaşım metinleri
+│   │   ├── RadarSection.tsx       # Hedef tarih ve tarihe göre sıralı çıkış takvimi, elle oyun ekleme
+│   │   ├── FindGamesView.tsx      # Rakip bul: türe göre Steam listesi, hazır co-op listesi, Steam araması
+│   │   ├── GameRow.tsx            # Oyun satırı
 │   │   ├── MarketingSection.tsx   # Nerede paylaşılır (Reddit, Discord, vb.)
 │   │   ├── PitchStudioSection.tsx # Hazır mesajlar; boş alanlar köşeli parantezle kalır
 │   │   ├── ChecklistSection.tsx   # Lansman kontrol listesi + her madde için açılabilir adım adım nasıl yapılır kılavuzu
@@ -52,13 +53,14 @@ oyun-haberleri/
 │   │   ├── teamSync.ts            # Sürüm denetimli eşitleme
 │   │   ├── releaseTiming.ts       # Çıkış tarihi, dönem ve çakışma hesabı
 │   │   ├── steamCalendar.ts       # Yaklaşan festivaller, indirim çakışması ve Next Fest uygunluğu
+│   │   ├── genreGames.ts          # Tür listesini alma ve cihazda saklama
 │   │   ├── suggestDate.ts         # Daha sakin çıkış günü önerisi (perşembe)
 │   │   ├── steamLinks.ts          # Steam mağaza bağlantıları
 │   │   └── dates.ts               # Türkçe tarih yazımı
 │   ├── data/
 │   │   ├── marketDiscoveryGames.ts # Steam verisiyle hazırlanan 35 oyun (tek kaynak)
 │   │   ├── competitors.ts         # Hazır takip listesi ve kayıtlı listelerin yenilenmesi
-│   │   ├── socialTemplates.ts     # TikTok & Instagram hazır video senaryoları ve açıklamalar
+│   │   ├── steamGenres.ts         # Seçilebilen türler ve Steam etiket numaraları
 │   │   ├── marketingChannels.ts   # Pazarlama ve tanıtım platformları
 │   │   ├── pitchTemplates.ts      # Yayıncı, basın, Reddit, TikTok şablonları
 │   │   ├── launchChecklist.ts     # 6 ay önceden çıkış sonrasına adım adım nasıl yapılır kılavuzlu görevler
@@ -69,6 +71,9 @@ oyun-haberleri/
 │   ├── App.css                    # Sade, minimalist, yüksek okunurluklu stil dosyası
 │   ├── index.css                  # Fontlar ve küresel css değişkenleri
 │   └── main.tsx                   # React kök montajı
+├── api/
+│   ├── steam-genre.js             # Türe göre çıkacak oyunlar (Vercel işlevi)
+│   └── steam-search.js            # Ada göre Steam araması (Vercel işlevi)
 ├── supabase/
 │   └── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
 ├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-10 tamamlandı)
@@ -81,7 +86,7 @@ oyun-haberleri/
 
 ## 📋 Geliştirme İlkeleri & Kurallar
 
-1. **Friendslop Türü Odaklılık:** Pazarlama tavsiyeleri genel kurumsal oyunlar için değil; doğrudan **viral TikTok klipleri, 4'lü streamer key paketleri, yakınlık sesi (proximity chat) anları ve topluluk odaklı indie pazarlama taktikleri** etrafında kurgulanmalıdır.
+1. **Friendslop Türü Odaklılık:** (Rakip bulma her türe açıktır; bu kural tanıtım metinleri içindir.) Pazarlama tavsiyeleri genel kurumsal oyunlar için değil; doğrudan **viral TikTok klipleri, 4'lü streamer key paketleri, yakınlık sesi (proximity chat) anları ve topluluk odaklı indie pazarlama taktikleri** etrafında kurgulanmalıdır.
 2. **Offline-First & LocalStorage:** Kullanıcının hedef çıkış tarihi, oyun adı, kontrol listesi durumları ve eklediği rakipler `localStorage` üzerinde saklanır.
    Ekip verisini değiştiren her şey `useTeamWorkspace` içindeki setter'lardan geçmelidir; bileşenler ekip verisini doğrudan `localStorage`'a yazmaz.
    Şifreler hiçbir zaman `localStorage`'a, ekip verisine ya da belgelere yazılmaz.
@@ -103,7 +108,6 @@ oyun-haberleri/
   - ✅ Faz 3: Tanıtım kanalları rehberi (Reddit, Discord, Basın vb.).
   - ✅ Faz 4: Akıllı pitch & streamer 4-pack e-posta üretici.
   - ✅ Faz 5: Adım adım nasıl yapılacağı açıklamalı lansman yol haritası & kontrol listesi.
-  - ✅ Ek Modül: Özel Instagram & TikTok video kurgu, kanca ve açıklama stüdyosu.
   - ✅ Ek Modül: Steam Festival Takvimi & Blackout indirim uyarısı.
   - ✅ Tüm kodlar Git üzerinde commit edilmiş ve üretim derlemesi (`npm run build`) doğrulanmıştır.
 
@@ -111,11 +115,14 @@ oyun-haberleri/
   - ✅ Oyun listesi Steam verisiyle yenilendi (28 Aralık 2026): 35 oyun, 10 tanesi hazır takip listesinde. Son yenileme: 29 Aralık 2026.
   - ✅ Steam takvimi Valve'ın resmi sayfasıyla yenilendi (29 Aralık 2026): Şubat 2027 Next Fest iptal edildi, sıradaki 14-21 Haziran 2027.
   - ✅ Arayüz sadeleştirildi (30 Aralık 2026): kartlar yerine tek çıkış takvimi, ikon ve rozet yok, açık/koyu tema.
+  - ✅ Bütün türler için rakip listesi (30 Aralık 2026): "Rakip bul" 87 türü Steam'den getirir. "Video fikirleri" kullanıcının isteğiyle kaldırıldı.
 
 * **Bilinmesi Gerekenler:**
   - `main` dalına gönderilen her şey canlı siteye (https://gamenews-teal.vercel.app/) çıkar.
-  - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
-  - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz.
+  - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
+  - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.
+  - Tür listesi `IStoreQueryService/Query` servisinden, 23 numaralı sıralamayla (istek listesi sırası) gelir. Anahtar istemez ama Valve belgelemez, haber vermeden değişebilir. Cevap Vercel'de 6 saat saklanır. `store.steampowered.com/search/results` art arda isteklerde engelliyor, kullanılmamalıdır.
+  - Tür listesindeki popülerlik seviyesi genel istek listesi sırasından tahmindir (ilk 150 ve ilk 400; `steam-genre.js` içindeki `tierFor`).
   - Steam takvimi yalnızca Valve'ın açıkladığı tarihleri içerir (https://partner.steamgames.com/doc/marketing/upcoming_events). Yeni indirim tarihi eklenince `steamFestivals.ts` içindeki `SALES_KNOWN_UNTIL` de ilerletilmelidir.
   - Hazır kontrol listesi görevlerinin metni değişince kayıtlı ekiplerde kendiliğinden yenilenir (`refreshChecklist`); işaretler ve elle eklenen görevler korunur.
   - Popülerlik seviyesi Steam takipçi sayısından tahmindir (1 takipçi ≈ 10 istek listesi).
@@ -127,5 +134,5 @@ oyun-haberleri/
 * **Sonraki Seans İçin Sıradaki Adımlar (Next Tasks):**
   1. **Gerçek telefonda deneme:** Şimdiye kadar yalnızca Chrome içinde telefon genişliğinde denendi.
   2. **Steam takvimini tamamlama:** Valve, 2027 Sonbahar İndirimi ile Ekim 2027 Next Fest tarihlerini açıklayınca eklenmeli.
-  3. **Oyun listesini düzenli yenileme:** Tarihler kendiliğinden güncellenmez.
+  3. **Oyun listesini düzenli yenileme:** Tür listesi günceldir, ama takibe alınmış oyunların tarihi kendiliğinden güncellenmez.
   4. **İsteğe bağlı:** Unutulan şifre için çözüm; Steam tarihlerini otomatik çekme.
