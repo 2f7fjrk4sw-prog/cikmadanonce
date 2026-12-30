@@ -7,6 +7,7 @@ export const USERNAME_PATTERN = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
 
 // Supabase hesapları e-posta ister; ekip ise kullanıcı adıyla giriyor.
 // Bu adrese hiç posta gönderilmez, yalnızca kullanıcı adını taşır.
+// Sitenin eski adresidir ama bağlantı değildir: değiştirilirse mevcut hesaplar giriş yapamaz.
 const LOGIN_DOMAIN = 'gamenews-teal.vercel.app';
 const toLoginEmail = (username: string): string => `${username}@${LOGIN_DOMAIN}`;
 
