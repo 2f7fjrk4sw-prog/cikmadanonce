@@ -124,6 +124,11 @@ export const sendPasswordLink = async (email: string): Promise<AuthResult> => {
   return error ? failMail(error) : PENDING;
 };
 
+/** E-posta başka bir cihazda onaylandıysa bu cihazdaki eski adresi yeniler. İnternet yoksa bir şey değişmez. */
+export const refreshUser = async (): Promise<void> => {
+  await getSupabase().auth.refreshSession();
+};
+
 export const signOut = async (): Promise<void> => {
   // Yalnızca bu cihazdaki oturum kapanır; internet yoksa da çalışır.
   await getSupabase().auth.signOut({ scope: 'local' });

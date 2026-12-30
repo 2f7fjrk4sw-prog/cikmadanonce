@@ -9,6 +9,11 @@ const readLanding = (): string | null => {
     window.history.replaceState(null, '', window.location.pathname);
     return 'E-postadaki bağlantının süresi dolmuş ya da bağlantı daha önce kullanılmış. Yeni bir bağlantı isteyin.';
   }
+  // Supabase'de "Secure email change" açıksa eski adresin de onaylaması beklenir; adres henüz değişmemiştir.
+  if (params.has('message')) {
+    window.history.replaceState(null, '', window.location.pathname);
+    return 'E-posta adresiniz henüz eklenmedi, eski adresinizin de onaylaması bekleniyor. Hesabınızı kullanıcı adıyla açtıysanız site yöneticisine haber verin.';
+  }
   if (!params.has('access_token')) return null;
   // Sayfa yenilense de yeni şifre ekranı kaybolmasın diye sekme boyunca hatırlanır.
   if (params.get('type') === 'recovery') sessionStorage.setItem(RECOVERY_KEY, '1');

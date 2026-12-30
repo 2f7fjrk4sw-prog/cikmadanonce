@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { AppUser } from '../types';
-import { changeEmail, changePassword, cleanLogin, isRealEmail, passwordProblem } from '../lib/auth';
+import { changeEmail, changePassword, cleanLogin, isRealEmail, passwordProblem, refreshUser } from '../lib/auth';
 import { Modal } from './Modal';
 import { NewPasswordFields } from './NewPasswordFields';
 
@@ -134,9 +134,15 @@ const PasswordForm: React.FC<{ user: AppUser }> = ({ user }) => {
   );
 };
 
-export const AccountModal: React.FC<{ user: AppUser; onClose: () => void }> = ({ user, onClose }) => (
-  <Modal title="Hesap" onClose={onClose}>
-    <EmailForm user={user} />
-    <PasswordForm user={user} />
-  </Modal>
-);
+export const AccountModal: React.FC<{ user: AppUser; onClose: () => void }> = ({ user, onClose }) => {
+  useEffect(() => {
+    void refreshUser();
+  }, []);
+
+  return (
+    <Modal title="Hesap" onClose={onClose}>
+      <EmailForm user={user} />
+      <PasswordForm user={user} />
+    </Modal>
+  );
+};
