@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { AppUser } from '../types';
-import { changeEmail, changePassword, cleanLogin, isRealEmail, passwordProblem, refreshUser } from '../lib/auth';
+import { changeEmail, changePassword, cleanLogin, deleteAccount, isRealEmail, passwordProblem, refreshUser } from '../lib/auth';
 import { Modal } from './Modal';
 import { NewPasswordFields } from './NewPasswordFields';
 
@@ -134,7 +134,67 @@ const PasswordForm: React.FC<{ user: AppUser }> = ({ user }) => {
   );
 };
 
-export const AccountModal: React.FC<{ user: AppUser; onClose: () => void }> = ({ user, onClose }) => {
+const DeleteForm: React.FC<{ user: AppUser; onDeleted: () => void }> = ({ user, onDeleted }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [state, setState] = useState(IDLE);
+
+  const remove = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState({ ...IDLE, isSaving: true });
+    const result = await deleteAccount(user, password);
+    if (result.ok) onDeleted();
+    else setState({ ...IDLE, error: result.message });
+  };
+
+  return (
+    <form onSubmit={remove} className="form delete-form">
+      <h3>Hesabı sil</h3>
+      {!isOpen ? (
+        <div className="form-end">
+          <button type="button" className="link" onClick={() => setIsOpen(true)}>
+            Hesabımı sil
+          </button>
+        </div>
+      ) : (
+        <>
+          <p>
+            Hesabınız ve tek üyesi olduğunuz ekipler kalıcı olarak silinir, geri getirilemez. Başka üyesi olan ekipler
+            kalır; kurucusu sizseniz ekip en eski üyeye geçer.
+          </p>
+          <Outcome state={state} />
+          <label>
+            Onaylamak için şifreniz
+            <input
+              type="password"
+              required
+              autoFocus
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <div className="form-end">
+            <button type="submit" className="btn danger" disabled={state.isSaving}>
+              {state.isSaving ? 'Siliniyor' : 'Hesabımı kalıcı olarak sil'}
+            </button>
+            <button type="button" className="link" onClick={() => setIsOpen(false)}>
+              Vazgeç
+            </button>
+          </div>
+        </>
+      )}
+    </form>
+  );
+};
+
+interface AccountModalProps {
+  user: AppUser;
+  onClose: () => void;
+  onDeleted: () => void;
+}
+
+export const AccountModal: React.FC<AccountModalProps> = ({ user, onClose, onDeleted }) => {
   useEffect(() => {
     void refreshUser();
   }, []);
@@ -143,6 +203,7 @@ export const AccountModal: React.FC<{ user: AppUser; onClose: () => void }> = ({
     <Modal title="Hesap" onClose={onClose}>
       <EmailForm user={user} />
       <PasswordForm user={user} />
+      <DeleteForm user={user} onDeleted={onDeleted} />
     </Modal>
   );
 };

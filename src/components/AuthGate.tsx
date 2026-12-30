@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  cleanLogin, isRealEmail, passwordProblem, resendConfirmation, sendPasswordLink, signIn, signUp, type AuthResult,
+  cleanLogin, isRealEmail, LAST_LOGIN_KEY, passwordProblem, resendConfirmation, sendPasswordLink, signIn, signUp, type AuthResult,
 } from '../lib/auth';
 import { AuthScreen } from './AuthScreen';
 import { NewPasswordFields } from './NewPasswordFields';
@@ -8,7 +8,7 @@ import { NewPasswordFields } from './NewPasswordFields';
 interface AuthGateProps {
   /** Kayıtlı oturum henüz okunuyor */
   isCheckingSession: boolean;
-  /** E-postadaki bağlantı çalışmadıysa nedeni */
+  /** E-postadaki bağlantı çalışmadıysa nedeni ya da hesabın silindiği */
   notice: string | null;
   /** Kullanıcı kendisi giriş yapınca e-postadaki bağlantının izi silinir */
   forgetMailLink: () => void;
@@ -34,7 +34,6 @@ const ROLES = [
 
 // Renk ekranda kullanılmıyor, ama kullanıcı kaydında zorunlu.
 const DEFAULT_COLOR = '#767676';
-const LAST_LOGIN_KEY = 'radar_last_username';
 const BAD_EMAIL = 'E-posta adresinizi ad@ornek.com biçiminde yazın.';
 
 export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, notice, forgetMailLink, onContinueAsGuest }) => {
@@ -46,7 +45,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, notice, f
   const [role, setRole] = useState(ROLES[0]);
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(notice);
+  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   /** Posta gönderildiyse kime ve ne için */
   const [mail, setMail] = useState<{ to: string; kind: 'confirm' | 'password' } | null>(null);
@@ -166,6 +165,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, notice, f
       {mode === 'forgot' && <p>E-postanızı yazın, size bir bağlantı gönderelim.</p>}
 
       <form onSubmit={submit} className="form login-form" key={mode}>
+        {notice && !error && <p role="status">{notice}</p>}
         {error && <p className="warn" role="alert">{error}</p>}
         <label>
           {isLogin ? 'E-posta ya da kullanıcı adı' : 'E-posta'}
@@ -257,6 +257,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, notice, f
             Hesapsız devam et
           </button>{' '}
           <span className="mute">Kayıtlar yalnızca bu cihazda durur.</span>
+        </p>
+        <p>
+          <a href="/gizlilik" target="_blank">Gizlilik</a>
         </p>
       </div>
     </AuthScreen>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { marketingChannels } from './data/marketingChannels';
 import { pitchTemplates } from './data/pitchTemplates';
-import { signOut } from './lib/auth';
+import { LAST_LOGIN_KEY, signOut } from './lib/auth';
 import { endPasswordRecovery, isPasswordRecovery, landingNotice } from './lib/authLanding';
 
 import { Navbar, type ActiveTab } from './components/Navbar';
@@ -62,6 +62,15 @@ function App() {
       workspace.forgetCloudTeams();
       await signOut();
     }
+    setGuest(false);
+  };
+
+  const handleDeleted = async () => {
+    workspace.forgetCloudTeams();
+    await signOut();
+    localStorage.removeItem(LAST_LOGIN_KEY);
+    setIsAccountOpen(false);
+    setMailNotice('Hesabınız silindi.');
     setGuest(false);
   };
 
@@ -189,7 +198,7 @@ function App() {
 
       <footer className="foot no-print">
         <span>
-          <strong>Çıkmadan Önce</strong> · {activeTeam.teamName} · {activeTeam.gameTitle}
+          <strong>Çıkmadan Önce</strong> · {activeTeam.teamName} · {activeTeam.gameTitle} · <a href="/gizlilik">Gizlilik</a>
         </span>
         <button
           type="button"
@@ -239,7 +248,9 @@ function App() {
         />
       )}
 
-      {user && isAccountOpen && <AccountModal user={user} onClose={() => setIsAccountOpen(false)} />}
+      {user && isAccountOpen && (
+        <AccountModal user={user} onClose={() => setIsAccountOpen(false)} onDeleted={() => void handleDeleted()} />
+      )}
     </div>
   );
 }

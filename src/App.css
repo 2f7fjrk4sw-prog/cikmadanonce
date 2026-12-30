@@ -63,6 +63,14 @@ h4 {
   background: var(--ink);
   color: var(--bg);
 }
+.btn.danger {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.btn.danger:hover:not(:disabled) {
+  background: var(--warn);
+  color: var(--bg);
+}
 .link {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -785,6 +793,22 @@ pre {
 .page section > h2 + p {
   max-width: 68ch;
   margin-bottom: 14px;
+}
+
+/* ---------- Gizlilik ---------- */
+.privacy > p,
+.privacy li {
+  max-width: 68ch;
+}
+.privacy ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.privacy li {
+  margin-top: 8px;
+}
+.privacy > .mute {
+  margin-top: 36px;
 }
 
 /* ---------- Pencere ---------- */

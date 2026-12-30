@@ -50,6 +50,7 @@
 
 9. **🔒 Kişisel Hesapla Giriş (`AuthGate`):**
    - E-postayla kayıt, "Şifremi unuttum" bağlantısı, hesaba e-posta ekleme. E-posta ekip arkadaşlarına gösterilmez.
+   - Kullanıcı hesabını kendisi silebilir. Saklanan bilgiler `/gizlilik` sayfasında yazar.
    - Şifreyi Supabase Auth doğrular; şifreler sitede ya da ekip verisinde tutulmaz.
    - "Beni hatırla", şifre değiştirme ve bu cihazdan çıkış.
    - Hesapsız kullanım: kayıtlar yalnızca o tarayıcıda durur.
@@ -92,7 +93,7 @@ Geliştirme sunucusu varsayılan olarak `http://localhost:5173/` adresinde çal�
 ### Bulut kurulumu (bir kez)
 
 1. Supabase projesinde **SQL Editor**'ü açıp [`supabase/guvenli-kurulum.sql`](supabase/guvenli-kurulum.sql) dosyasının tamamını çalıştırın. Eski ekipler taşınır ve yeni davet kodları sonuç tablosunda görünür.
-2. Kayıt ve şifre yenileme postaları için [`supabase/eposta-kurulumu.md`](supabase/eposta-kurulumu.md) adımlarını izleyin.
+2. "Hesabımı sil" düğmesi için [`supabase/hesap-silme.sql`](supabase/hesap-silme.sql) dosyasını da çalıştırın. Kayıt ve şifre yenileme postaları için [`supabase/eposta-kurulumu.md`](supabase/eposta-kurulumu.md) adımlarını izleyin.
 3. Takipçi sayısı her gün kendiliğinden kaydedilsin istiyorsanız [`supabase/takipci-kaydi.sql`](supabase/takipci-kaydi.sql) dosyasını da SQL Editor'de bir kez çalıştırın.
 4. Başka bir Supabase projesi kullanacaksanız [`src/lib/supabase.ts`](src/lib/supabase.ts) içindeki adresi ve publishable anahtarı değiştirin. Gizli (secret / service_role) anahtarı asla buraya yazmayın.
 

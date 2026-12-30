@@ -3,6 +3,8 @@ import type { AppUser } from '../types';
 import { createThrowawayClient, getSupabase, setRememberMe } from './supabase';
 
 export const MIN_PASSWORD_LENGTH = 8;
+/** Giriş ekranında hazır gelen son e-posta ya da kullanıcı adı */
+export const LAST_LOGIN_KEY = 'radar_last_username';
 
 // 30 Aralık 2026'ya kadar hesaplar kullanıcı adıyla açılıyordu. O hesaplar Supabase'de bu uydurma
 // adresi taşır; bu adrese posta gitmez. Hesabına gerçek e-posta ekleyen artık onunla girer.
@@ -155,6 +157,18 @@ export const changePassword = async (user: AppUser, current: string, next: strin
   if (!check.ok) return check;
   const { error } = await getSupabase().auth.updateUser({ password: next });
   return error ? fail(error) : DONE;
+};
+
+/** Hesabı kalıcı olarak siler. supabase/hesap-silme.sql çalıştırılmış olmalı. */
+export const deleteAccount = async (user: AppUser, password: string): Promise<AuthResult> => {
+  const check = await checkPassword(user, password);
+  if (!check.ok) return check;
+  const { error } = await getSupabase().rpc('delete_my_account');
+  if (!error) return DONE;
+  if (error.code === 'PGRST202') {
+    return { ok: false, message: 'Hesap silme sitede henüz açılmadı. Site yöneticisine haber verin.', isUnconfirmed: false };
+  }
+  return fail(error);
 };
 
 export const changeEmail = async (user: AppUser, password: string, email: string): Promise<AuthResult> => {

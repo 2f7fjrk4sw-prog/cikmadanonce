@@ -31,7 +31,8 @@ oyun-haberleri/
 │   ├── components/
 │   │   ├── AuthGate.tsx           # Giriş, kayıt, şifremi unuttum ve hesapsız devam
 │   │   ├── NewPasswordScreen.tsx  # E-postadaki bağlantıyla gelen kişinin yeni şifre ekranı
-│   │   ├── AccountModal.tsx       # Hesap: e-posta ekleme/değiştirme ve şifre
+│   │   ├── AccountModal.tsx       # Hesap: e-posta ekleme/değiştirme, şifre ve hesap silme
+│   │   ├── PrivacyPage.tsx        # /gizlilik sayfası (main.tsx açar)
 │   │   ├── AuthScreen.tsx, NewPasswordFields.tsx # Bu ekranların ortak parçaları
 │   │   ├── GameWall.tsx           # Giriş ekranındaki oyun kapakları
 │   │   ├── Navbar.tsx             # Üst menü: ekip, sekmeler, şifre ve çıkış
@@ -92,6 +93,7 @@ oyun-haberleri/
 │   └── steam-search.js            # Ada göre Steam araması (Vercel işlevi)
 ├── supabase/
 │   ├── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
+│   ├── hesap-silme.sql            # "Hesabımı sil" düğmesinin veritabanı işlevi
 │   ├── eposta-kurulumu.md         # Gmail SMTP, Supabase ayarları ve Türkçe posta metinleri
 │   └── takipci-kaydi.sql          # Takipçi sayısını her gün kaydeden zamanlı iş (isteğe bağlı)
 ├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-10 tamamlandı)
@@ -139,6 +141,7 @@ oyun-haberleri/
 
 * **Bilinmesi Gerekenler:**
   - 30 Aralık 2026'dan önce açılan hesaplar kullanıcı adıyla girer; Supabase'de uydurma bir adres taşırlar (`LOGIN_DOMAIN`). Hesap penceresinden gerçek e-posta ekleyince artık onunla girerler.
+  - Yeni bir kişisel bilgi saklanır ya da yeni bir dış şirkete bağlanılırsa `PrivacyPage.tsx` de güncellenir.
   - E-posta adresi ekip verisine, çevrim içi listesine ya da belgelere yazılmaz.
   - `main` dalına gönderilen her şey canlı siteye (https://cikmadanonce-teal.vercel.app/) çıkar.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
