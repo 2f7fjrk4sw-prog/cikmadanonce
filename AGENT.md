@@ -50,6 +50,7 @@ oyun-haberleri/
 │   │   └── Modal.tsx, CopyButton.tsx # Ortak pencere ve kopyalama düğmesi
 │   ├── hooks/
 │   │   ├── useSteamDates.ts       # Oyunları Steam'deki güncel tarihle gösterme
+│   │   ├── useSavedView.ts        # Yenileyince açık bölümde kalma (sessionStorage)
 │   │   ├── useOurGame.ts          # Bağlı oyunun Steam bilgisi ve günlük takipçi kaydı
 │   │   ├── useAuth.ts             # Açık Supabase oturumu
 │   │   └── useTeamWorkspace.ts    # Ekipler, düzenleme, eşitleme ve çevrim içi listesi

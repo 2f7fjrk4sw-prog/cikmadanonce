@@ -27,8 +27,6 @@ interface OurGameSectionProps {
   setTargetDate: (date: string) => void;
 }
 
-/** Kullanıcı oyununa henüz ad vermediyse duran ad */
-const UNNAMED = 'Oyunumuz';
 const WISHLISTS_PER_FOLLOWER = 10;
 const WEEKS_SHOWN = 12;
 const MAX_FILE_SIZE = 5_000_000;
@@ -185,7 +183,8 @@ export const OurGameSection: React.FC<OurGameSectionProps> = ({
       return;
     }
     change((prev) => (prev.appId === appId ? prev : { ...EMPTY_GAME, appId, notes: prev.notes }));
-    if (myGameTitle === UNNAMED) setMyGameTitle(title);
+    // Ad bütün bölümlerde bağlanan oyunun adı olur; kullanıcı sonradan ekip penceresinden değiştirebilir.
+    setMyGameTitle(title);
     setIsChanging(false);
     setFileMessage(null);
     setChoices([]);

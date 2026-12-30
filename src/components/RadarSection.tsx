@@ -5,10 +5,13 @@ import { byRelease, describeDistance, formatRelease, getReleaseTiming, isWithinW
 import { localToday, saleOn, upcomingFestivals } from '../lib/steamCalendar';
 import { getSteamAppId, getSteamLink } from '../lib/steamLinks';
 import { suggestDate } from '../lib/suggestDate';
+import { useSavedView } from '../hooks/useSavedView';
 import { useSteamDates } from '../hooks/useSteamDates';
 import { FindGamesView } from './FindGamesView';
 import { GameRow } from './GameRow';
 import { Modal } from './Modal';
+
+const VIEWS = ['list', 'find'] as const;
 
 interface RadarSectionProps {
   competitors: CompetitorGame[];
@@ -29,7 +32,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 }) => {
   const competitors = useSteamDates(savedCompetitors);
   const [today] = useState(localToday);
-  const [view, setView] = useState<'list' | 'find'>('list');
+  const [view, setView] = useSavedView('radar_open_rivals', VIEWS);
   const [draftDate, setDraftDate] = useState<string | null>(null);
   const [isPastPick, setIsPastPick] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);

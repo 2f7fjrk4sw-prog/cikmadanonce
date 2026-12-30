@@ -18,16 +18,18 @@ import { CloudSyncModal } from './components/CloudSyncModal';
 import { TeamManagementModal } from './components/TeamManagementModal';
 import { useAuth } from './hooks/useAuth';
 import { useOurGame } from './hooks/useOurGame';
+import { useSavedView } from './hooks/useSavedView';
 import { useTeamWorkspace } from './hooks/useTeamWorkspace';
 
 import './App.css';
 
 const GUEST_KEY = 'radar_guest_mode';
+const TABS: readonly ActiveTab[] = ['radar', 'game', 'checklist', 'promo', 'guide', 'report'];
 
 function App() {
   const { user, ready } = useAuth();
   const [isGuest, setIsGuest] = useState(() => localStorage.getItem(GUEST_KEY) === 'true');
-  const [activeTab, setActiveTab] = useState<ActiveTab>('radar');
+  const [activeTab, setActiveTab] = useSavedView('radar_open_tab', TABS);
   const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
