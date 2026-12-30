@@ -7,16 +7,21 @@ interface GameRowProps {
   link: string;
   image?: string;
   when: string;
+  /** Steam'de tarih değiştiyse önceki tarih */
+  previously?: string;
   note?: string;
   isWarning?: boolean;
   children?: React.ReactNode;
 }
 
 export const GameRow: React.FC<GameRowProps> = ({
-  title, developer, description, link, image, when, note, isWarning, children,
+  title, developer, description, link, image, when, previously, note, isWarning, children,
 }) => (
   <li className="game-row">
-    <div className="game-when">{when}</div>
+    <div className="game-when">
+      {when}
+      {previously && <small>Önceki: {previously}</small>}
+    </div>
     <div className="game-art">
       {image && (
         <img

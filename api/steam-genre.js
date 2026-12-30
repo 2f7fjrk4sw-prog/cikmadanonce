@@ -1,3 +1,5 @@
+import { readRelease } from './_release.js';
+
 // Bir türün çıkacak oyunlarını, Steam'de istek listesine en çok eklenenlerden başlayarak verir.
 // Kullanım: /api/steam-genre?tags=1667,3843&start=0  (iki tür verilirse ikisini de taşıyan oyunlar gelir)
 
@@ -46,32 +48,6 @@ const tierFor = (rank) => {
   if (rank && rank <= 150) return 'Very High (100k+)';
   if (rank && rank <= 400) return 'High (50k-100k)';
   return rank ? 'Moderate (10k-50k)' : 'Emerging (<10k)';
-};
-
-const storeDay = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Los_Angeles',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
-/** Steam yalnızca ay, çeyrek ya da yıl açıkladıysa kesin gün uydurulmaz. */
-export const readRelease = (release) => {
-  if (!release?.steam_release_date) return { releaseDate: '' };
-  const day = storeDay.format(new Date(release.steam_release_date * 1000));
-  const [year, month] = day.split('-');
-  switch (release.coming_soon_display) {
-    case 'date_full':
-      return { releaseDate: day };
-    case 'date_month':
-      return { releaseDate: '', releaseWindow: `${year}-${month}` };
-    case 'date_quarter':
-      return { releaseDate: '', releaseWindow: `${year}-Q${Math.ceil(Number(month) / 3)}` };
-    case 'date_year':
-      return { releaseDate: '', releaseWindow: year };
-    default:
-      return { releaseDate: '' };
-  }
 };
 
 const toGame = (item, ranks) => {

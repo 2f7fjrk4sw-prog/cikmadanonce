@@ -6,6 +6,7 @@ import { genreGroups, genreLabel } from '../data/steamGenres';
 import { formatDay } from '../lib/dates';
 import { genreKey, loadGenre, loadMoreOfGenre, type GenreGame, type GenreList } from '../lib/genreGames';
 import { byRelease, describeDistance, formatRelease, getReleaseTiming, isUpcomingGame } from '../lib/releaseTiming';
+import { useSteamDates } from '../hooks/useSteamDates';
 import { GameRow } from './GameRow';
 
 interface FindGamesViewProps {
@@ -152,10 +153,11 @@ export const FindGamesView: React.FC<FindGamesViewProps> = ({
 
   const q = query.trim().toLowerCase();
 
+  const knownGames = useSteamDates(marketDiscoveryDatabase);
   const readyGames = useMemo(() => {
     if (!readyList) return [];
     const { id, tags } = readyList;
-    return marketDiscoveryDatabase
+    return knownGames
       .filter((game) => {
         if (id === 'upcoming' && !isUpcomingGame(game, today)) return false;
         if (tags.length > 0 && !game.genreTags.some((t) => tags.some((tag) => t.toLowerCase().includes(tag)))) return false;
@@ -163,7 +165,7 @@ export const FindGamesView: React.FC<FindGamesViewProps> = ({
         return [game.title, game.developer, ...game.genreTags, ...game.mechanics].some((t) => t.toLowerCase().includes(q));
       })
       .sort(byRelease);
-  }, [readyList, q, today]);
+  }, [readyList, knownGames, q, today]);
 
   const mine = myGameTitle.trim().toLowerCase();
   const rivals = (list?.games ?? []).filter(
@@ -297,8 +299,8 @@ export const FindGamesView: React.FC<FindGamesViewProps> = ({
                     steamUrl: item.steamUrl,
                     headerImage: item.headerImage,
                     pricingEstimate: item.price,
-                    // Steam araması tarih vermiyor
-                    description: 'Steam aramasından eklendi. Çıkış tarihini Steam sayfasından kontrol edin.',
+                    // Arama tarih vermez; tarih, takip listesinde useSteamDates ile gelir.
+                    description: 'Steam aramasından eklendi.',
                   })
                 )}
               </GameRow>

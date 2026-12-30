@@ -9,7 +9,9 @@ const THURSDAY = 4;
 /** Hedeften sonraki 20 hafta içinde rakiplerden ve büyük indirimlerden en uzak perşembeyi bulur. */
 export const suggestDate = (competitors: CompetitorGame[], targetDate: string, today: string): string | null => {
   const base = new Date(today > targetDate ? today : targetDate);
-  const allGames = [...competitors, ...marketDiscoveryDatabase];
+  // Takip edilen oyunun tarihi daha günceldir; hazır listedeki kaydı ayrıca sayılmaz.
+  const tracked = new Set(competitors.map((game) => String(game.appId)));
+  const allGames = [...competitors, ...marketDiscoveryDatabase.filter((game) => !tracked.has(String(game.appId)))];
   const dated = allGames.filter((game) => game.releaseDate);
   const bigUndated = allGames.filter((game) => !game.releaseDate && isBigGame(game));
 

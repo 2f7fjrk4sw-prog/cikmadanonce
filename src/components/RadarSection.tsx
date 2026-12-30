@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import type { CompetitorGame, GameReleaseStatus, WishlistTier } from '../types';
 import { daysBetween, formatDay, weekday } from '../lib/dates';
-import { byRelease, describeDistance, formatRelease, getReleaseTiming } from '../lib/releaseTiming';
+import { byRelease, describeDistance, formatRelease, getReleaseTiming, isWithinWindow } from '../lib/releaseTiming';
 import { localToday, saleOn, upcomingFestivals } from '../lib/steamCalendar';
 import { getSteamAppId, getSteamLink } from '../lib/steamLinks';
 import { suggestDate } from '../lib/suggestDate';
+import { useSteamDates } from '../hooks/useSteamDates';
 import { FindGamesView } from './FindGamesView';
 import { GameRow } from './GameRow';
 import { Modal } from './Modal';
@@ -19,13 +20,14 @@ interface RadarSectionProps {
 }
 
 export const RadarSection: React.FC<RadarSectionProps> = ({
-  competitors,
+  competitors: savedCompetitors,
   setCompetitors,
   targetDate,
   setTargetDate,
   myGameTitle,
   onOpenTeamModal,
 }) => {
+  const competitors = useSteamDates(savedCompetitors);
   const [today] = useState(localToday);
   const [view, setView] = useState<'list' | 'find'>('list');
   const [draftDate, setDraftDate] = useState<string | null>(null);
@@ -111,6 +113,16 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
     setView('list');
   };
 
+  /** Steam'de tarihi değişen oyunun, listeye eklendiğindeki tarihi */
+  const previousRelease = (game: CompetitorGame): string | undefined => {
+    const saved = savedCompetitors.find((c) => c.id === game.id);
+    if (!saved || (!saved.releaseDate && !saved.releaseWindow)) return undefined;
+    if (saved.releaseDate === game.releaseDate && saved.releaseWindow === game.releaseWindow) return undefined;
+    // Kesin günü açıklanan oyun, daha önce bildirilen dönemin içindeyse ertelenmiş sayılmaz.
+    if (!saved.releaseDate && isWithinWindow(saved.releaseWindow, game.releaseDate)) return undefined;
+    return saved.releaseDate ? formatDay(saved.releaseDate) : formatRelease(saved);
+  };
+
   const renderTracked = (game: CompetitorGame) => {
     const { isRisky, tone } = getReleaseTiming(game, targetDate);
     return (
@@ -127,6 +139,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
             : undefined)
         }
         when={game.releaseDate ? formatDay(game.releaseDate) : formatRelease(game)}
+        previously={previousRelease(game)}
         note={isPast(game) ? undefined : describeDistance(game, targetDate)}
         isWarning={isRisky || tone === 'medium'}
       >
@@ -276,7 +289,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
               <label>
                 Çıkış tarihi
                 <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} />
-                <small>Belli değilse boş bırakın.</small>
+                <small>Boş bırakırsanız Steam bağlantısından alınır.</small>
               </label>
               <label>
                 Durum

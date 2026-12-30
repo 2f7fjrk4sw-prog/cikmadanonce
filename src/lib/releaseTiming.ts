@@ -27,6 +27,10 @@ export const quarterOf = (date: string): string =>
 export const isWindowAround = (releaseWindow: string | undefined, date: string): boolean =>
   !!releaseWindow && !!date && (releaseWindow === quarterOf(date) || releaseWindow === date.slice(0, 7));
 
+/** Verilen gün, bildirilen ay, çeyrek ya da yılın içinde mi? */
+export const isWithinWindow = (releaseWindow: string | undefined, date: string): boolean =>
+  isWindowAround(releaseWindow, date) || (!!releaseWindow && releaseWindow === date.slice(0, 4));
+
 /** Günü belli olmayan oyun, bildirilen dönemin sonuna sıralanır. */
 export const releaseKey = (game: Pick<Game, 'releaseDate' | 'releaseWindow'>): string => {
   if (game.releaseDate) return game.releaseDate;

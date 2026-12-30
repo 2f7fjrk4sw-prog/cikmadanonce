@@ -4,6 +4,7 @@ import { pitchTemplates } from './../data/pitchTemplates';
 import { localToday, upcomingFestivals } from '../lib/steamCalendar';
 import { formatRelease, getReleaseTiming } from '../lib/releaseTiming';
 import { formatDay, formatRange } from '../lib/dates';
+import { useSteamDates } from '../hooks/useSteamDates';
 import { CopyButton } from './CopyButton';
 
 interface ReportExportSectionProps {
@@ -24,11 +25,12 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   setMyGameTitle,
   targetDate,
   setTargetDate,
-  competitors,
+  competitors: savedCompetitors,
   setCompetitors,
   checklist,
   setChecklist,
 }) => {
+  const competitors = useSteamDates(savedCompetitors);
   const doneCount = checklist.filter((i) => i.isDone).length;
 
   // Report inclusion toggles
@@ -200,7 +202,7 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
       exportedAt: new Date().toISOString(),
       myGameTitle,
       targetDate,
-      competitors,
+      competitors: savedCompetitors,
       checklist,
     };
 

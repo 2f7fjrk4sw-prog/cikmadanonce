@@ -42,6 +42,7 @@ oyun-haberleri/
 │   │   ├── TeamManagementModal.tsx # Ekip ve oyun adı, üyeler, davet, ekipler
 │   │   └── Modal.tsx, CopyButton.tsx # Ortak pencere ve kopyalama düğmesi
 │   ├── hooks/
+│   │   ├── useSteamDates.ts       # Oyunları Steam'deki güncel tarihle gösterme
 │   │   ├── useAuth.ts             # Açık Supabase oturumu
 │   │   └── useTeamWorkspace.ts    # Ekipler, düzenleme, eşitleme ve çevrim içi listesi
 │   ├── lib/
@@ -54,6 +55,7 @@ oyun-haberleri/
 │   │   ├── releaseTiming.ts       # Çıkış tarihi, dönem ve çakışma hesabı
 │   │   ├── steamCalendar.ts       # Yaklaşan festivaller, indirim çakışması ve Next Fest uygunluğu
 │   │   ├── genreGames.ts          # Tür listesini alma ve cihazda saklama
+│   │   ├── steamDates.ts          # Güncel tarihleri alma ve cihazda saklama
 │   │   ├── suggestDate.ts         # Daha sakin çıkış günü önerisi (perşembe)
 │   │   ├── steamLinks.ts          # Steam mağaza bağlantıları
 │   │   └── dates.ts               # Türkçe tarih yazımı
@@ -72,6 +74,8 @@ oyun-haberleri/
 │   ├── index.css                  # Fontlar ve küresel css değişkenleri
 │   └── main.tsx                   # React kök montajı
 ├── api/
+│   ├── _release.js                # Steam tarihini sitenin biçimine çevirme (ortak)
+│   ├── steam-dates.js             # Verilen oyunların güncel çıkış tarihi (Vercel işlevi)
 │   ├── steam-genre.js             # Türe göre çıkacak oyunlar (Vercel işlevi)
 │   └── steam-search.js            # Ada göre Steam araması (Vercel işlevi)
 ├── supabase/
@@ -121,6 +125,7 @@ oyun-haberleri/
   - `main` dalına gönderilen her şey canlı siteye (https://gamenews-teal.vercel.app/) çıkar.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.
+  - Takip edilen oyunların tarihi günde bir kez Steam'den alınır ve yalnızca gösterirken uygulanır (`useSteamDates`); ekip kaydına yazılmaz. Çıkmış oyunlara ve elle yazılmış tarihlere dokunulmaz.
   - Tür listesi `IStoreQueryService/Query` servisinden, 23 numaralı sıralamayla (istek listesi sırası) gelir. Anahtar istemez ama Valve belgelemez, haber vermeden değişebilir. Cevap Vercel'de 6 saat saklanır. `store.steampowered.com/search/results` art arda isteklerde engelliyor, kullanılmamalıdır.
   - Tür listesindeki popülerlik seviyesi genel istek listesi sırasından tahmindir (ilk 150 ve ilk 400; `steam-genre.js` içindeki `tierFor`).
   - Steam takvimi yalnızca Valve'ın açıkladığı tarihleri içerir (https://partner.steamgames.com/doc/marketing/upcoming_events). Yeni indirim tarihi eklenince `steamFestivals.ts` içindeki `SALES_KNOWN_UNTIL` de ilerletilmelidir.
@@ -134,5 +139,5 @@ oyun-haberleri/
 * **Sonraki Seans İçin Sıradaki Adımlar (Next Tasks):**
   1. **Gerçek telefonda deneme:** Şimdiye kadar yalnızca Chrome içinde telefon genişliğinde denendi.
   2. **Steam takvimini tamamlama:** Valve, 2027 Sonbahar İndirimi ile Ekim 2027 Next Fest tarihlerini açıklayınca eklenmeli.
-  3. **Oyun listesini düzenli yenileme:** Tür listesi günceldir, ama takibe alınmış oyunların tarihi kendiliğinden güncellenmez.
-  4. **İsteğe bağlı:** Unutulan şifre için çözüm; Steam tarihlerini otomatik çekme.
+  3. **Oyun listesini düzenli yenileme:** Tür listesi ve tarihler kendiliğinden güncellenir; hazır co-op listesine yeni oyun eklemek ve popülerlik seviyelerini yenilemek elle yapılır.
+  4. **İsteğe bağlı:** Unutulan şifre için çözüm.

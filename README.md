@@ -18,6 +18,7 @@
 2. **Türe göre rakip bulma (`FindGamesView`):**
    - 87 türden biri ya da ikisi seçilir; o türün çıkacak oyunları Steam'den, en çok beklenenlerden başlayarak gelir.
    - Hedef haftayla çakışanlar işaretlenir, istenen oyun takip listesine eklenir.
+   - Takip edilen oyunların çıkış tarihi günde bir kez Steam'den yenilenir; tarih değiştiyse önceki tarih de görünür.
 
 3. **📢 Tanıtım Kanalları Dizini (`MarketingSection`):**
    - Reddit (`r/IndieGaming`, `r/coopgaming`, `r/playmygame`), Discord ağları, Twitch co-op yayıncıları ve basın listesi.
