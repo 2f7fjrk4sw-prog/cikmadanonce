@@ -146,6 +146,7 @@ oyun-haberleri/
   - Yeni bir kişisel bilgi saklanır ya da yeni bir dış şirkete bağlanılırsa `PrivacyPage.tsx` de güncellenir.
   - E-posta adresi ekip verisine, çevrim içi listesine ya da belgelere yazılmaz.
   - `main` dalına gönderilen her şey canlı siteye (https://cikmadanonce-teal.vercel.app/) çıkar.
+  - Depoya, erişilemeyen eski bir Vercel hesabındaki kopya projeler de bağlı (`gamenews*`, `rpsshoot`). `vercel.json` içindeki yönlendirme `gamenews*` adreslerini asıl siteye gönderir; kaldırılmamalı.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.
   - Oyunumuz verisi ekip kaydındaki `ourGame` alanındadır. Eksik olması silindi demek değildir; sitenin eski sürümü açık kalmış cihaz bu alanı göndermez (`teamMerge.ts`).
