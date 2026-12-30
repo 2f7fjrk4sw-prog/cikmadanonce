@@ -779,6 +779,12 @@ pre {
   margin-top: 14px;
   font-size: 17px;
 }
+.login-side > .brand {
+  margin: 0 0 22px;
+  font-size: 19px;
+  font-weight: 700;
+  font-stretch: 115%;
+}
 .login-form {
   margin-top: 28px;
 }

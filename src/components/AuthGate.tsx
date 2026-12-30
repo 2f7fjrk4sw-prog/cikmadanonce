@@ -90,6 +90,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, onContinu
     <main className="login">
       <GameWall />
       <div className="login-side">
+        <p className="brand">Çıkmadan Önce</p>
         <h1>{isLogin ? 'Oyun ne zaman çıkıyor?' : 'Önce tanışalım'}</h1>
         {isLogin && <p>Rakiplerinizi, takviminizi ve yapılacakları ekibinizle buradan takip edin.</p>}
 

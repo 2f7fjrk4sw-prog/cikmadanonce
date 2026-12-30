@@ -137,7 +137,7 @@ function App() {
 
       <footer className="foot no-print">
         <span>
-          {activeTeam.teamName} · {activeTeam.gameTitle}
+          <strong>Çıkmadan Önce</strong> · {activeTeam.teamName} · {activeTeam.gameTitle}
         </span>
         <button
           type="button"

@@ -7,7 +7,7 @@
 
 ## 📌 Proje Özeti
 
-* **Proje Adı:** Oyun Haberleri (GameLaunch & Friendslop Marketing Radar)
+* **Proje Adı:** Çıkmadan Önce (kullanıcı 30 Aralık 2026'da seçti; klasör ve depo adı eski haliyle `oyun-haberleri` / gamenews)
 * **Konum:** `c:\Users\msi pc\OneDrive\Masaüstü\kod klasörü\oyun-haberleri`
 * **Geliştirici Rolü:** Kullanıcı, Steam için **Friendslop** (Online Co-op, kaotik/eğlenceli parti oyunu, örn: Lethal Company, Content Warning, Phasmophobia ekolü) türünde bir oyun geliştiren ekibin parçasıdır.
 * **Uygulamanın Amacı:**
@@ -133,6 +133,7 @@ oyun-haberleri/
   - Steam takvimi yalnızca Valve'ın açıkladığı tarihleri içerir (https://partner.steamgames.com/doc/marketing/upcoming_events). Yeni indirim tarihi eklenince `steamFestivals.ts` içindeki `SALES_KNOWN_UNTIL` de ilerletilmelidir.
   - Hazır kontrol listesi görevlerinin metni değişince kayıtlı ekiplerde kendiliğinden yenilenir (`refreshChecklist`); işaretler ve elle eklenen görevler korunur.
   - Popülerlik seviyesi Steam takipçi sayısından tahmindir (1 takipçi ≈ 10 istek listesi).
+  - `src/lib/auth.ts` içindeki `LOGIN_DOMAIN` adres değişse bile değiştirilmez; değişirse var olan hesaplar giremez.
   - Giriş gerçek e-posta kullanmaz; Supabase içinde "Confirm email" kapalı kalmalıdır ve "şifremi unuttum" özelliği yoktur.
   - Ücretsiz Supabase projesi uzun süre kullanılmazsa duraklatılabilir. Site "Buluta ulaşılamıyor" derse önce panelden projeyi yeniden başlatın.
   - `lucide-react` paketi artık kullanılmıyor ama `package.json` içinde duruyor; arayüze ikon eklenmez.

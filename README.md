@@ -1,4 +1,4 @@
-# 🎮 GameLaunch Radar (Friendslop & Co-Op Marketing Radar)
+# Çıkmadan Önce
 
 > Steam odaklı bağımsız oyun lansman, rakip çakışma analizi ve topluluk pazarlama istihbarat platformu.  
 > **Hedef Tür:** Friendslop / Online Co-Op Party Games (*Lethal Company, Content Warning, Chained Together, Phasmophobia ekolü*).

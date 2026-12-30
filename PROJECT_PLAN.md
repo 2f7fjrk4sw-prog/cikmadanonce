@@ -1,4 +1,4 @@
-# 🎮 Oyun Haberleri — Proje Planı (GameLaunch & Friendslop Radar)
+# Çıkmadan Önce: Proje Planı
 
 > **Steam Odaklı Bağımsız Oyun Lansman & Topluluk Pazarlama İstihbarat Platformu**  
 > Hedef Tür: **Friendslop / Online Co-Op Party Games** (Lethal Company, Content Warning, Chained Together, Phasmophobia ekolü).
