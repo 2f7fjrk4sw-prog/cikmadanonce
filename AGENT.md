@@ -138,7 +138,7 @@ oyun-haberleri/
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.
   - Oyunumuz verisi ekip kaydındaki `ourGame` alanındadır. Eksik olması silindi demek değildir; sitenin eski sürümü açık kalmış cihaz bu alanı göndermez (`teamMerge.ts`).
   - İstek listesi sayısını Steam yalnızca oyunun sahibine verir; bu yüzden CSV ile yüklenir. Steamworks anahtarı istenmez ve saklanmaz.
-  - `supabase/takipci-kaydi.sql` çalıştırılmadıysa takipçi yalnızca sitenin açıldığı günler kaydedilir; site bozulmaz.
+  - steamcommunity.com, Vercel sunucularına takipçi sayısını vermiyor (429, 30 Aralık 2026; `X-Steam-Followers` başlığında görünür). Günlük sayı `supabase/takipci-kaydi.sql` ile gelir; o yoksa ya da sayı alamazsa kullanıcı sayıyı elle yazar. Steam iki `memberCount` verir, her yerde ilki kullanılır.
   - Takip edilen oyunların tarihi günde bir kez Steam'den alınır ve yalnızca gösterirken uygulanır (`useSteamDates`); ekip kaydına yazılmaz. Çıkmış oyunlara ve elle yazılmış tarihlere dokunulmaz.
   - Tür listesi `IStoreQueryService/Query` servisinden, 23 numaralı sıralamayla (istek listesi sırası) gelir. Anahtar istemez ama Valve belgelemez, haber vermeden değişebilir. Cevap Vercel'de 6 saat saklanır. `store.steampowered.com/search/results` art arda isteklerde engelliyor, kullanılmamalıdır.
   - Tür listesindeki popülerlik seviyesi genel istek listesi sırasından tahmindir (ilk 150 ve ilk 400; `steam-genre.js` içindeki `tierFor`).

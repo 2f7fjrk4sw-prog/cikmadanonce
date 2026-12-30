@@ -3,7 +3,7 @@
 -- Önce guvenli-kurulum.sql çalışmış olmalı. Bu dosyanın tamamını
 -- Supabase > SQL Editor içine yapıştırıp bir kez çalıştırın.
 -- Tekrar çalıştırmak güvenlidir; toplanan sayılar silinmez.
--- Çalışmasa da site bozulmaz: takipçi sayısı o zaman yalnızca siteyi açtığınız günler kaydedilir.
+-- Çalışmasa da site bozulmaz: takipçi sayısı o zaman elle yazılır.
 -- =====================================================================
 create extension if not exists http with schema extensions;
 create extension if not exists pg_cron with schema pg_catalog;

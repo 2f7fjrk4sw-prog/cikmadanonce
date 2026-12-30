@@ -92,7 +92,7 @@ Geliştirme sunucusu varsayılan olarak `http://localhost:5173/` adresinde çal�
 
 1. Supabase projesinde **SQL Editor**'ü açıp [`supabase/guvenli-kurulum.sql`](supabase/guvenli-kurulum.sql) dosyasının tamamını çalıştırın. Eski ekipler taşınır ve yeni davet kodları sonuç tablosunda görünür.
 2. **Authentication** ayarlarında e-posta sağlayıcısının **Confirm email** seçeneğini kapatın. Panel kullanıcı adıyla çalışır, onay postası göndermez.
-3. Takipçi sayısı siteyi açmadığınız günlerde de kaydedilsin istiyorsanız [`supabase/takipci-kaydi.sql`](supabase/takipci-kaydi.sql) dosyasını da SQL Editor'de bir kez çalıştırın.
+3. Takipçi sayısı her gün kendiliğinden kaydedilsin istiyorsanız [`supabase/takipci-kaydi.sql`](supabase/takipci-kaydi.sql) dosyasını da SQL Editor'de bir kez çalıştırın.
 4. Başka bir Supabase projesi kullanacaksanız [`src/lib/supabase.ts`](src/lib/supabase.ts) içindeki adresi ve publishable anahtarı değiştirin. Gizli (secret / service_role) anahtarı asla buraya yazmayın.
 
 ---

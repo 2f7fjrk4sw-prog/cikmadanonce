@@ -4,7 +4,8 @@ import { genreLabel } from '../data/steamGenres';
 import type { OurGameData } from '../hooks/useOurGame';
 import { formatDay, formatRange } from '../lib/dates';
 import {
-  buildWeeks, EMPTY_GAME, followerChange, joinFollowers, NOTE_LENGTH, wishlistTotals, withNote, withWishlist,
+  addDays, buildWeeks, EMPTY_GAME, followerChange, joinFollowers, NOTE_LENGTH, wishlistTotals, withFollowers, withNote,
+  withWishlist,
 } from '../lib/ourGame';
 import { formatRelease } from '../lib/releaseTiming';
 import { localToday } from '../lib/steamCalendar';
@@ -91,6 +92,42 @@ const ConnectForm: React.FC<{ onConnect: (appId: number, title: string) => void;
             Vazgeç
           </button>
         )}
+      </div>
+    </form>
+  );
+};
+
+/** Steam sayıyı siteye vermediğinde kullanıcı kendi tarayıcısından bakıp yazar. */
+const FollowerForm: React.FC<{ appId: number; onSave: (count: number) => void }> = ({ appId, onSave }) => {
+  const [text, setText] = useState('');
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = text.replace(/[.,\s]/g, '');
+    if (/^\d{1,9}$/.test(digits)) onSave(Number(digits));
+  };
+  return (
+    <form className="form connect" onSubmit={save}>
+      <label>
+        Bugünkü takipçi sayısı
+        <input
+          type="text"
+          inputMode="numeric"
+          required
+          pattern="[0-9., ]{1,12}"
+          title="Yalnızca sayı yazın"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <small>
+          Steam bugünkü sayıyı siteye vermedi.{' '}
+          <a href={`https://steamcommunity.com/games/${appId}/memberslistxml/?xml=1`} target="_blank" rel="noreferrer">
+            Bu sayfayı
+          </a>{' '}
+          açıp ilk “memberCount” satırındaki sayıyı yazabilirsiniz.
+        </small>
+      </label>
+      <div className="form-end">
+        <button type="submit" className="btn">Sayıyı kaydet</button>
       </div>
     </form>
   );
@@ -197,7 +234,10 @@ export const OurGameSection: React.FC<OurGameSectionProps> = ({
   const latest = followers.at(-1);
   const lastWeek = followerChange(followers, 7);
   const listed = totals.at(-1);
-  const isDaily = serverDays !== null;
+  // Sunucu kaydı kurulu olsa da Steam ona sayı vermiyor olabilir; son günlere bakılır.
+  const isDaily = (serverDays ?? []).some((day) => day.id >= addDays(today, -2));
+  const isWaiting = serverDays?.length === 0;
+  const needsCount = info?.followers === null && latest?.id !== today;
   const genres = (info?.tags ?? []).map(genreLabel).filter((label) => !!label).slice(0, 3);
   const isUpcoming = info?.releaseStatus === 'upcoming';
   const steamDate = info && isUpcoming && info.releaseDate && info.releaseDate !== targetDate ? info.releaseDate : null;
@@ -265,12 +305,29 @@ export const OurGameSection: React.FC<OurGameSectionProps> = ({
             ) : (
               <p className="mute">Grafik ikinci günün kaydıyla çizilmeye başlar.</p>
             )}
-            <p className="mute">
-              {isDaily ? 'Her gün kendiliğinden kaydedilir.' : 'Siteyi açtığınız günlerde kaydedilir.'}
-            </p>
+            {isDaily ? (
+              <p className="mute">Her gün kendiliğinden kaydedilir.</p>
+            ) : (
+              info && info.followers !== null && <p className="mute">Siteyi açtığınız günlerde kaydedilir.</p>
+            )}
           </>
         ) : (
-          <p className="mute">{info || failed ? 'Takipçi sayısı şu an alınamıyor.' : 'Steam’den alınıyor'}</p>
+          <p className="mute">
+            {isWaiting
+              ? 'Günlük kayda alındı. İlk sayı yarım saat içinde gelir.'
+              : info
+              ? 'Henüz kayıtlı sayı yok.'
+              : failed
+              ? 'Takipçi sayısı şu an alınamıyor.'
+              : 'Steam’den alınıyor'}
+          </p>
+        )}
+        {needsCount && !isDaily && (
+          <FollowerForm
+            key={game.appId}
+            appId={game.appId}
+            onSave={(count) => change((prev) => withFollowers(prev, today, count))}
+          />
         )}
       </section>
 

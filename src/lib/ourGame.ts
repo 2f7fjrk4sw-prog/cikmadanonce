@@ -102,6 +102,11 @@ export const buildWeeks = (followers: FollowerDay[], game: OurGame, today: strin
   return weeks;
 };
 
+export const withFollowers = (game: OurGame, day: string, count: number): OurGame => ({
+  ...game,
+  followers: byId([...game.followers, { id: day, count }]),
+});
+
 export const withNote = (game: OurGame, week: string, text: string): OurGame => {
   const others = game.notes.filter((note) => note.id !== week);
   const clean = text.trim().slice(0, NOTE_LENGTH);
