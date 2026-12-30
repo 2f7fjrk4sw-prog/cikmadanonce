@@ -24,16 +24,16 @@ const loadItem = async (id) => {
   return items.find((item) => item.success === 1 && item.appid === id && item.name && item.type === 0) ?? null;
 };
 
-/** Oyunun Steam topluluğundaki üye sayısı, yani takipçileri. Alınamazsa sayfa yine açılır. */
+/** Oyunun Steam topluluğundaki üye sayısı, yani takipçileri. Alınamazsa sayfa yine açılır; nedeni durum olarak döner. */
 const loadFollowers = async (id) => {
   try {
     const response = await fetch(`https://steamcommunity.com/games/${id}/memberslistxml/?xml=1`, {
       signal: AbortSignal.timeout(8000),
     });
     const count = (await response.text()).match(/<memberCount>(\d+)/);
-    return response.ok && count ? Number(count[1]) : null;
-  } catch {
-    return null;
+    return { followers: response.ok && count ? Number(count[1]) : null, status: String(response.status) };
+  } catch (error) {
+    return { followers: null, status: error.name };
   }
 };
 
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   const id = Number(raw);
 
   try {
-    const [item, followers] = await Promise.all([loadItem(id), loadFollowers(id)]);
+    const [item, { followers, status }] = await Promise.all([loadItem(id), loadFollowers(id)]);
     if (!item) {
       res.setHeader('Cache-Control', 's-maxage=60');
       return res.status(404).json({ error: 'Oyun bulunamadı' });
@@ -61,6 +61,7 @@ export default async function handler(req, res) {
     const { asset_url_format: format, header } = item.assets ?? {};
     const reviews = item.reviews?.summary_filtered;
 
+    res.setHeader('X-Steam-Followers', status);
     // Takipçi sayısı alınamadıysa eksik cevap uzun süre saklanmaz.
     res.setHeader('Cache-Control', followers === null ? 's-maxage=60' : `s-maxage=${HOUR}, stale-while-revalidate=${HOUR}`);
     return res.status(200).json({
