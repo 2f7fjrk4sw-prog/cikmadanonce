@@ -30,6 +30,7 @@ oyun-haberleri/
 ├── src/
 │   ├── components/
 │   │   ├── AuthGate.tsx           # Giriş, kayıt ve hesapsız devam ekranı
+│   │   ├── GameWall.tsx           # Giriş ekranındaki oyun kapakları
 │   │   ├── Navbar.tsx             # Üst menü: ekip, sekmeler, şifre ve çıkış
 │   │   ├── RadarSection.tsx       # Hedef tarih ve tarihe göre sıralı çıkış takvimi, elle oyun ekleme
 │   │   ├── FindGamesView.tsx      # Rakip bul: türe göre Steam listesi, hazır co-op listesi, Steam araması
@@ -119,6 +120,7 @@ oyun-haberleri/
   - ✅ Oyun listesi Steam verisiyle yenilendi (28 Aralık 2026): 35 oyun, 10 tanesi hazır takip listesinde. Son yenileme: 29 Aralık 2026.
   - ✅ Steam takvimi Valve'ın resmi sayfasıyla yenilendi (29 Aralık 2026): Şubat 2027 Next Fest iptal edildi, sıradaki 14-21 Haziran 2027.
   - ✅ Arayüz sadeleştirildi (30 Aralık 2026): kartlar yerine tek çıkış takvimi, ikon ve rozet yok, açık/koyu tema.
+  - ✅ Giriş ekranı yenilendi (30 Aralık 2026): kullanıcı resmî site havası istemiyor; oyun kapakları ve samimi başlık.
   - ✅ Bütün türler için rakip listesi (30 Aralık 2026): "Rakip bul" 87 türü Steam'den getirir. "Video fikirleri" kullanıcının isteğiyle kaldırıldı.
 
 * **Bilinmesi Gerekenler:**
