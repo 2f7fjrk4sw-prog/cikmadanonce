@@ -12,7 +12,7 @@ export const useAuth = (): { user: AppUser | null; ready: boolean } => {
       setState((prev) => {
         const next = session ? toAppUser(session.user) : null;
         // Jeton yenilenince aynı kullanıcı için ekranı yeniden kurma.
-        const same = prev.user && next && prev.user.id === next.id && prev.user.name === next.name;
+        const same = prev.user && next && prev.user.id === next.id && prev.user.name === next.name && prev.user.email === next.email;
         return { user: same ? prev.user : next, ready: true };
       });
     });

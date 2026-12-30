@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { marketingChannels } from './data/marketingChannels';
 import { pitchTemplates } from './data/pitchTemplates';
 import { signOut } from './lib/auth';
+import { endPasswordRecovery, isPasswordRecovery, landingNotice } from './lib/authLanding';
 
 import { Navbar, type ActiveTab } from './components/Navbar';
 import { RadarSection } from './components/RadarSection';
@@ -11,7 +12,8 @@ import { ChecklistSection } from './components/ChecklistSection';
 import { GuideSection } from './components/GuideSection';
 import { ReportExportSection } from './components/ReportExportSection';
 import { AuthGate } from './components/AuthGate';
-import { ChangePasswordModal } from './components/ChangePasswordModal';
+import { AccountModal } from './components/AccountModal';
+import { NewPasswordScreen } from './components/NewPasswordScreen';
 import { CloudSyncModal } from './components/CloudSyncModal';
 import { TeamManagementModal } from './components/TeamManagementModal';
 import { useAuth } from './hooks/useAuth';
@@ -28,7 +30,9 @@ function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('radar');
   const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isRecovering, setIsRecovering] = useState(isPasswordRecovery);
+  const [mailNotice, setMailNotice] = useState(landingNotice);
   const [currentMemberId, setCurrentMemberId] = useState(
     () => localStorage.getItem('current_team_member_id') || 'member-lead'
   );
@@ -61,8 +65,27 @@ function App() {
     setGuest(false);
   };
 
+  const endRecovery = () => {
+    endPasswordRecovery();
+    setIsRecovering(false);
+  };
+
   if (!user && !isGuest) {
-    return <AuthGate isCheckingSession={!ready} onContinueAsGuest={() => setGuest(true)} />;
+    return (
+      <AuthGate
+        isCheckingSession={!ready}
+        notice={mailNotice}
+        forgetMailLink={() => {
+          setMailNotice(null);
+          endRecovery();
+        }}
+        onContinueAsGuest={() => setGuest(true)}
+      />
+    );
+  }
+
+  if (user && isRecovering) {
+    return <NewPasswordScreen email={user.email} onDone={endRecovery} />;
   }
 
   return (
@@ -75,10 +98,18 @@ function App() {
         openTeamModal={() => setIsTeamModalOpen(true)}
         onLogout={() => void handleLogout()}
         isGuest={!user}
-        openChangePassword={user ? () => setIsPasswordModalOpen(true) : undefined}
+        openAccount={user ? () => setIsAccountOpen(true) : undefined}
       />
 
       <main className="page">
+        {mailNotice && (
+          <div className="app-notice" role="status">
+            <span>{mailNotice}</span>
+            <button type="button" className="link" onClick={() => setMailNotice(null)}>
+              Tamam
+            </button>
+          </div>
+        )}
         {workspace.notice && (
           <div className="app-notice" role="status">
             <span>{workspace.notice}</span>
@@ -208,9 +239,7 @@ function App() {
         />
       )}
 
-      {user && isPasswordModalOpen && (
-        <ChangePasswordModal username={user.username} onClose={() => setIsPasswordModalOpen(false)} />
-      )}
+      {user && isAccountOpen && <AccountModal user={user} onClose={() => setIsAccountOpen(false)} />}
     </div>
   );
 }

@@ -21,7 +21,7 @@ interface NavbarProps {
   onLogout: () => void;
   /** Hesapsız kullanım: çıkış yerine giriş gösterilir */
   isGuest: boolean;
-  openChangePassword?: () => void;
+  openAccount?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -32,7 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   openTeamModal,
   onLogout,
   isGuest,
-  openChangePassword,
+  openAccount,
 }) => (
   <header className="top">
     <div className="top-inner">
@@ -56,9 +56,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       </nav>
 
       <div className="top-account">
-        {openChangePassword && (
-          <button type="button" className="quiet" onClick={openChangePassword}>
-            Şifre
+        {openAccount && (
+          <button type="button" className="quiet" onClick={openAccount}>
+            Hesap
           </button>
         )}
         <button type="button" className="quiet" onClick={onLogout}>

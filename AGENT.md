@@ -29,7 +29,10 @@
 oyun-haberleri/
 ├── src/
 │   ├── components/
-│   │   ├── AuthGate.tsx           # Giriş, kayıt ve hesapsız devam ekranı
+│   │   ├── AuthGate.tsx           # Giriş, kayıt, şifremi unuttum ve hesapsız devam
+│   │   ├── NewPasswordScreen.tsx  # E-postadaki bağlantıyla gelen kişinin yeni şifre ekranı
+│   │   ├── AccountModal.tsx       # Hesap: e-posta ekleme/değiştirme ve şifre
+│   │   ├── AuthScreen.tsx, NewPasswordFields.tsx # Bu ekranların ortak parçaları
 │   │   ├── GameWall.tsx           # Giriş ekranındaki oyun kapakları
 │   │   ├── Navbar.tsx             # Üst menü: ekip, sekmeler, şifre ve çıkış
 │   │   ├── RadarSection.tsx       # Hedef tarih ve tarihe göre sıralı çıkış takvimi, elle oyun ekleme
@@ -51,7 +54,8 @@ oyun-haberleri/
 │   │   └── useTeamWorkspace.ts    # Ekipler, düzenleme, eşitleme ve çevrim içi listesi
 │   ├── lib/
 │   │   ├── supabase.ts            # Supabase istemcisi ve "beni hatırla"
-│   │   ├── auth.ts                # Kullanıcı adıyla giriş, kayıt, şifre değiştirme
+│   │   ├── auth.ts                # E-posta ya da eski kullanıcı adıyla giriş, kayıt, şifre yenileme
+│   │   ├── authLanding.ts         # E-postadaki bağlantıyla gelindiğini anlama
 │   │   ├── teamStore.ts           # Tarayıcıdaki kayıtlar (localStorage)
 │   │   ├── teamCloud.ts           # Buluttaki ekip işlemleri
 │   │   ├── teamMerge.ts           # İki cihazdaki değişiklikleri birleştirme
@@ -88,6 +92,7 @@ oyun-haberleri/
 │   └── steam-search.js            # Ada göre Steam araması (Vercel işlevi)
 ├── supabase/
 │   ├── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
+│   ├── eposta-kurulumu.md         # Gmail SMTP, Supabase ayarları ve Türkçe posta metinleri
 │   └── takipci-kaydi.sql          # Takipçi sayısını her gün kaydeden zamanlı iş (isteğe bağlı)
 ├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-10 tamamlandı)
 ├── AGENT.md                       # Bu dosya (Devir teslim kılavuzu)
@@ -133,6 +138,8 @@ oyun-haberleri/
   - ✅ "Oyunumuz" bölümü (30 Aralık 2026): Steam sayfası bağlanır; takipçi, istek listesi (CSV) ve haftalık notlar.
 
 * **Bilinmesi Gerekenler:**
+  - 30 Aralık 2026'dan önce açılan hesaplar kullanıcı adıyla girer; Supabase'de uydurma bir adres taşırlar (`LOGIN_DOMAIN`). Hesap penceresinden gerçek e-posta ekleyince artık onunla girerler.
+  - E-posta adresi ekip verisine, çevrim içi listesine ya da belgelere yazılmaz.
   - `main` dalına gönderilen her şey canlı siteye (https://cikmadanonce-teal.vercel.app/) çıkar.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.

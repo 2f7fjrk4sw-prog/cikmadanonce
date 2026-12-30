@@ -819,6 +819,9 @@ pre {
   margin: 0;
   font-size: 22px;
 }
+.modal form + form {
+  margin-top: 36px;
+}
 .modal .form-end {
   margin-top: 4px;
 }
@@ -867,7 +870,7 @@ pre {
 }
 
 /* ---------- Giriş ---------- */
-:root:has(.login-form) {
+:root:has(.login) {
   color-scheme: light;
   --bg: var(--page);
   --ink: #141414;

@@ -86,7 +86,8 @@ export interface TeamMember {
 /** Giriş yapmış kullanıcı. Şifre yalnızca Supabase'in giriş sisteminde durur, burada asla tutulmaz. */
 export interface AppUser {
   id: string;
-  username: string;
+  /** Ekip verisine yazılmaz, ekip arkadaşlarına gösterilmez */
+  email: string;
   name: string;
   role: string;
   avatarColor: string;

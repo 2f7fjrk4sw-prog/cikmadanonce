@@ -28,8 +28,9 @@ const sessionStore = {
 let client: SupabaseClient | null = null;
 
 export const getSupabase = (): SupabaseClient => {
+  // detectSessionInUrl: e-postadaki onay ve şifre yenileme bağlantıları siteyi açık oturumla açar.
   client ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: sessionStore },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: sessionStore },
   });
   return client;
 };
