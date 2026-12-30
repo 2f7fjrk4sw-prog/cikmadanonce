@@ -7,8 +7,8 @@
 
 ## 📌 Proje Özeti
 
-* **Proje Adı:** Çıkmadan Önce (kullanıcı 30 Aralık 2026'da seçti; klasör ve depo adı eski haliyle `oyun-haberleri` / gamenews)
-* **Depo:** https://github.com/2f7fjrk4sw-prog/gamenews
+* **Proje Adı:** Çıkmadan Önce (kullanıcı 30 Aralık 2026'da seçti; depo adı `cikmadanonce`, eskiden gamenews; bilgisayardaki klasör eski adıyla `oyun-haberleri`)
+* **Depo:** https://github.com/2f7fjrk4sw-prog/cikmadanonce
 * **Geliştirici Rolü:** Kullanıcı, Steam için **Friendslop** (Online Co-op, kaotik/eğlenceli parti oyunu, örn: Lethal Company, Content Warning, Phasmophobia ekolü) türünde bir oyun geliştiren ekibin parçasıdır.
 * **Uygulamanın Amacı:**
   1. Steam üzerinde benzer/rakip oyunların çıkış tarihlerini izlemek ve çıkış çakışması (release collision) risklerini dinamik olarak hesaplamak.
