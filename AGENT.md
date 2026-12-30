@@ -8,7 +8,7 @@
 ## 📌 Proje Özeti
 
 * **Proje Adı:** Çıkmadan Önce (kullanıcı 30 Aralık 2026'da seçti; klasör ve depo adı eski haliyle `oyun-haberleri` / gamenews)
-* **Konum:** `c:\Users\msi pc\OneDrive\Masaüstü\kod klasörü\oyun-haberleri`
+* **Depo:** https://github.com/2f7fjrk4sw-prog/gamenews
 * **Geliştirici Rolü:** Kullanıcı, Steam için **Friendslop** (Online Co-op, kaotik/eğlenceli parti oyunu, örn: Lethal Company, Content Warning, Phasmophobia ekolü) türünde bir oyun geliştiren ekibin parçasıdır.
 * **Uygulamanın Amacı:**
   1. Steam üzerinde benzer/rakip oyunların çıkış tarihlerini izlemek ve çıkış çakışması (release collision) risklerini dinamik olarak hesaplamak.
@@ -91,6 +91,7 @@ oyun-haberleri/
 │   ├── steam-game.js              # Bir oyunun bilgisi, takipçi ve oyuncu sayısı (Vercel işlevi)
 │   ├── steam-genre.js             # Türe göre çıkacak oyunlar (Vercel işlevi)
 │   └── steam-search.js            # Ada göre Steam araması (Vercel işlevi)
+├── docs/                          # README'deki ekran görüntüleri
 ├── supabase/
 │   ├── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
 │   ├── hesap-silme.sql            # "Hesabımı sil" düğmesinin veritabanı işlevi
@@ -157,7 +158,7 @@ oyun-haberleri/
   - Hazır kontrol listesi görevlerinin metni değişince kayıtlı ekiplerde kendiliğinden yenilenir (`refreshChecklist`); işaretler ve elle eklenen görevler korunur.
   - Popülerlik seviyesi Steam takipçi sayısından tahmindir (1 takipçi ≈ 10 istek listesi).
   - `src/lib/auth.ts` içindeki `LOGIN_DOMAIN` adres değişse bile değiştirilmez; değişirse var olan hesaplar giremez.
-  - Giriş gerçek e-posta kullanmaz; Supabase içinde "Confirm email" kapalı kalmalıdır ve "şifremi unuttum" özelliği yoktur.
+  - Kayıt gerçek e-postayla yapılır. Supabase içinde "Confirm email" açık, "Secure email change" kapalı kalmalıdır (`supabase/eposta-kurulumu.md`).
   - Ücretsiz Supabase projesi uzun süre kullanılmazsa duraklatılabilir. Site "Buluta ulaşılamıyor" derse önce panelden projeyi yeniden başlatın.
   - `lucide-react` paketi artık kullanılmıyor ama `package.json` içinde duruyor; arayüze ikon eklenmez.
   - Test ve liste yenileme betikleri yalnızca geliştiricinin bilgisayarında, `yerel-araclar/` klasöründedir (kullanımı: `yerel-araclar/OKU.md`).
@@ -166,4 +167,4 @@ oyun-haberleri/
   1. **Gerçek telefonda deneme:** Şimdiye kadar yalnızca Chrome içinde telefon genişliğinde denendi.
   2. **Steam takvimini tamamlama:** Valve, 2027 Sonbahar İndirimi ile Ekim 2027 Next Fest tarihlerini açıklayınca eklenmeli.
   3. **Oyun listesini düzenli yenileme:** Tür listesi ve tarihler kendiliğinden güncellenir; hazır co-op listesine yeni oyun eklemek ve popülerlik seviyelerini yenilemek elle yapılır.
-  4. **İsteğe bağlı:** Unutulan şifre için çözüm.
+  4. **README görüntüleri:** Ekranlar belirgin biçimde değişirse `docs/` içindeki görüntüler yenilenir.

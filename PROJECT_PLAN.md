@@ -1,7 +1,7 @@
 # Çıkmadan Önce: Proje Planı
 
-> **Steam Odaklı Bağımsız Oyun Lansman & Topluluk Pazarlama İstihbarat Platformu**  
-> Hedef Tür: **Friendslop / Online Co-Op Party Games** (Lethal Company, Content Warning, Chained Together, Phasmophobia ekolü).
+> Steam'de oyun çıkaracak ekipler için planlama sitesi. Co-op oyunlar için başladı, 30 Aralık 2026'dan beri bütün türlere açık.  
+> Sitenin bugünkü hali [README.md](README.md) dosyasında. Bu dosya projenin geçmişidir; eski fazlarda adı geçen bazı özellikler değişti ya da kaldırıldı.
 
 ---
 
@@ -24,8 +24,7 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
 | :--- | :--- | :--- |
 | **Ön Yüz (Frontend)** | **React 19 + TypeScript + Vite** | Hızlı, modern ve bileşen tabanlı SPA |
 | **Tasarım / UI** | **Düz listeler (Archivo), açık ve koyu tema** | İkon, rozet ve kart yok; kırmızı yalnızca uyarıda |
-| **İkonlar** | **Lucide Icons** | Temiz, vektörel arayüz simgeleri |
-| **Veri Katmanı** | **Curated Datasets + LocalStorage** | Rakip oyunlar, pazarlama kanalları, pitch şablonları, sosyal medya formatları ve kontrol listesi |
+| **Veri Katmanı** | **Supabase, Steam ve LocalStorage** | Hesaplar ve ekip kaydı Supabase'de, çıkacak oyunlar Steam'den, hazır listeler kodda |
 
 ---
 
