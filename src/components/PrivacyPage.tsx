@@ -1,4 +1,5 @@
 import React from 'react';
+import { InfoPage } from './InfoPage';
 
 const SECTIONS: { title: string; items: string[] }[] = [
   {
@@ -53,26 +54,18 @@ const SECTIONS: { title: string; items: string[] }[] = [
 ];
 
 export const PrivacyPage: React.FC = () => (
-  <div className="app" data-tab="report">
-    <main className="page privacy">
-      <div className="band">
-        <div>
-          <h1>Gizlilik</h1>
-          <a href="/">Siteye dön</a>
-        </div>
-      </div>
-      <p>Çıkmadan Önce’nin hangi bilgilerinizi sakladığını ve onları nasıl sildireceğinizi burada bulursunuz.</p>
-      {SECTIONS.map((section) => (
-        <section key={section.title}>
-          <h2>{section.title}</h2>
-          <ul>
-            {section.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p className="mute">Son güncelleme: 30 Aralık 2026</p>
-    </main>
-  </div>
+  <InfoPage title="Gizlilik" color="report">
+    <p>Çıkmadan Önce’nin hangi bilgilerinizi sakladığını ve onları nasıl sildireceğinizi burada bulursunuz.</p>
+    {SECTIONS.map((section) => (
+      <section key={section.title}>
+        <h2>{section.title}</h2>
+        <ul>
+          {section.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p className="mute">Son güncelleme: 30 Aralık 2026</p>
+  </InfoPage>
 );

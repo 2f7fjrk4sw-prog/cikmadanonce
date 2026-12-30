@@ -795,20 +795,25 @@ pre {
   margin-bottom: 14px;
 }
 
-/* ---------- Gizlilik ---------- */
-.privacy > p,
-.privacy li {
+/* ---------- Yardım ve gizlilik ---------- */
+.info > p,
+.info li {
   max-width: 68ch;
 }
-.privacy ul {
+.info ul {
   list-style: disc;
   padding-left: 20px;
 }
-.privacy li {
+.info li {
   margin-top: 8px;
 }
-.privacy > .mute {
+.info > section + p {
   margin-top: 36px;
+}
+@media (min-width: 721px) {
+  .info .rules > div {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
 }
 
 /* ---------- Pencere ---------- */

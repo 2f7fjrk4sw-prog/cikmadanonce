@@ -50,7 +50,7 @@
 
 9. **🔒 Kişisel Hesapla Giriş (`AuthGate`):**
    - E-postayla kayıt, "Şifremi unuttum" bağlantısı, hesaba e-posta ekleme. E-posta ekip arkadaşlarına gösterilmez.
-   - Kullanıcı hesabını kendisi silebilir. Saklanan bilgiler `/gizlilik` sayfasında yazar.
+   - Kullanıcı hesabını kendisi silebilir. Saklanan bilgiler `/gizlilik`, sık sorulanlar `/yardim` sayfasında yazar.
    - Şifreyi Supabase Auth doğrular; şifreler sitede ya da ekip verisinde tutulmaz.
    - "Beni hatırla", şifre değiştirme ve bu cihazdan çıkış.
    - Hesapsız kullanım: kayıtlar yalnızca o tarayıcıda durur.

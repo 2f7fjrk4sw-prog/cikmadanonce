@@ -139,7 +139,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, notice, f
           )}
         </p>
         <p>
-          Gelmediyse istenmeyen posta klasörüne bakın.
+          Gelmediyse istenmeyen posta klasörüne bakın ya da <a href="/yardim" target="_blank">yardıma</a> göz atın.
           {mail.kind === 'confirm' && ' Orada da yoksa bu adresle daha önce hesap açmış olabilirsiniz.'}
         </p>
         <div className="login-alt">
@@ -259,7 +259,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ isCheckingSession, notice, f
           <span className="mute">Kayıtlar yalnızca bu cihazda durur.</span>
         </p>
         <p>
-          <a href="/gizlilik" target="_blank">Gizlilik</a>
+          <a href="/yardim" target="_blank">Yardım</a> · <a href="/gizlilik" target="_blank">Gizlilik</a>
         </p>
       </div>
     </AuthScreen>

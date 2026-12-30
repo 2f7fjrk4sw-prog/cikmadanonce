@@ -198,7 +198,8 @@ function App() {
 
       <footer className="foot no-print">
         <span>
-          <strong>Çıkmadan Önce</strong> · {activeTeam.teamName} · {activeTeam.gameTitle} · <a href="/gizlilik">Gizlilik</a>
+          <strong>Çıkmadan Önce</strong> · {activeTeam.teamName} · {activeTeam.gameTitle} · <a href="/yardim">Yardım</a> ·{' '}
+          <a href="/gizlilik">Gizlilik</a>
         </span>
         <button
           type="button"
