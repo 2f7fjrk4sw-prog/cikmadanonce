@@ -124,7 +124,7 @@ oyun-haberleri/
   - ✅ Bütün türler için rakip listesi (30 Aralık 2026): "Rakip bul" 87 türü Steam'den getirir. "Video fikirleri" kullanıcının isteğiyle kaldırıldı.
 
 * **Bilinmesi Gerekenler:**
-  - `main` dalına gönderilen her şey canlı siteye (https://gamenews-teal.vercel.app/) çıkar.
+  - `main` dalına gönderilen her şey canlı siteye (https://cikmadanonce-teal.vercel.app/) çıkar.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.
   - Takip edilen oyunların tarihi günde bir kez Steam'den alınır ve yalnızca gösterirken uygulanır (`useSteamDates`); ekip kaydına yazılmaz. Çıkmış oyunlara ve elle yazılmış tarihlere dokunulmaz.

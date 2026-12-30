@@ -3,7 +3,7 @@
 > Steam odaklı bağımsız oyun lansman, rakip çakışma analizi ve topluluk pazarlama istihbarat platformu.  
 > **Hedef Tür:** Friendslop / Online Co-Op Party Games (*Lethal Company, Content Warning, Chained Together, Phasmophobia ekolü*).
 
-🌐 **Canlı Uygulama:** [https://gamenews-teal.vercel.app/](https://gamenews-teal.vercel.app/)  
+🌐 **Canlı Uygulama:** [https://cikmadanonce-teal.vercel.app/](https://cikmadanonce-teal.vercel.app/)  
 🔐 **Giriş:** Herkes kendi kullanıcı adı ve şifresiyle kayıt olur; ekibe davet koduyla katılır. Hesapsız da kullanılabilir, o zaman kayıtlar yalnızca o cihazda durur.
 
 ---

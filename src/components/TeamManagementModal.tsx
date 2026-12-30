@@ -160,7 +160,7 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
     return !hasAccount || activeTeam.ownerId === user.id;
   };
 
-  const inviteText = `${activeTeam.teamName} ekibine katıl (Çıkmadan Önce)\nOyun: ${activeTeam.gameTitle}\nEkip kodu: ${activeTeam.inviteCode}\nhttps://gamenews-teal.vercel.app/`;
+  const inviteText = `${activeTeam.teamName} ekibine katıl (Çıkmadan Önce)\nOyun: ${activeTeam.gameTitle}\nEkip kodu: ${activeTeam.inviteCode}\n${window.location.origin}/`;
 
   return (
     <Modal title="Ekip" onClose={onClose} className="team-modal">

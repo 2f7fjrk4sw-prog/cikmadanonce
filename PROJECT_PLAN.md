@@ -80,7 +80,7 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
 
 ### 📌 FAZ 7: Yayınlama ve Canlıya Alma (Deploy) (Tamamlandı)
 - [x] GitHub reposu oluşturma ve pushlama (https://github.com/2f7fjrk4sw-prog/gamenews)
-- [x] Vercel ile ücretsiz internete açma ve canlıya alma (Canlı URL: https://gamenews-teal.vercel.app/)
+- [x] Vercel ile ücretsiz internete açma ve canlıya alma (Canlı URL: https://cikmadanonce-teal.vercel.app/)
 - [x] Canlı test ve doğrulama (ortak ekip şifresi Faz 10'da kaldırıldı)
 
 ### 📌 FAZ 8: Canlı Ekip Bulut Senkronizasyonu (Supabase Realtime) (Tamamlandı)
