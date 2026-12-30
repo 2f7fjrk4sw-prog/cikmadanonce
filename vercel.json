@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "gamenews(-.*)?\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://cikmadanonce-teal.vercel.app/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
