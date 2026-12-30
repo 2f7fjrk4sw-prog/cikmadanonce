@@ -121,7 +121,7 @@ oyun-haberleri/
   - Popülerlik seviyesi Steam takipçi sayısından tahmindir (1 takipçi ≈ 10 istek listesi).
   - Giriş gerçek e-posta kullanmaz; Supabase içinde "Confirm email" kapalı kalmalıdır ve "şifremi unuttum" özelliği yoktur.
   - Ücretsiz Supabase projesi uzun süre kullanılmazsa duraklatılabilir. Site "Buluta ulaşılamıyor" derse önce panelden projeyi yeniden başlatın.
-  - `PlaybookSection.tsx`, `SteamCalendarSection.tsx`, `public/icons.svg` ve `lucide-react` artık sitede kullanılmıyor; silinmeleri kullanıcıya soruldu.
+  - `lucide-react` paketi artık kullanılmıyor ama `package.json` içinde duruyor; arayüze ikon eklenmez.
   - Test ve liste yenileme betikleri yalnızca geliştiricinin bilgisayarında, `yerel-araclar/` klasöründedir (kullanımı: `yerel-araclar/OKU.md`).
 
 * **Sonraki Seans İçin Sıradaki Adımlar (Next Tasks):**
