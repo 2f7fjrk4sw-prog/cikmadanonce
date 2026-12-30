@@ -489,6 +489,7 @@ export const useTeamWorkspace = (user: AppUser | null) => {
     setCompetitors: (value: Update<TeamDoc['competitors']>) => setField('competitors', value),
     setChecklist: (value: Update<TeamDoc['checklist']>) => setField('checklist', value),
     setTeamMembers: (value: Update<TeamDoc['teamMembers']>) => setField('teamMembers', value),
+    setOurGame: (value: Update<TeamDoc['ourGame']>) => setField('ourGame', value),
     saveTeamInfo: async (input: TeamInput) => {
       editDoc((prev) => ({
         ...prev, teamName: input.teamName, myGameTitle: input.gameTitle, targetDate: input.targetDate,

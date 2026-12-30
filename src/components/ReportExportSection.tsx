@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useRef } from 'react';
-import type { CompetitorGame, ChecklistItem } from '../types';
+import type { CompetitorGame, ChecklistItem, OurGame } from '../types';
 import { pitchTemplates } from './../data/pitchTemplates';
 import { localToday, upcomingFestivals } from '../lib/steamCalendar';
 import { formatRelease, getReleaseTiming } from '../lib/releaseTiming';
 import { formatDay, formatRange } from '../lib/dates';
+import { normalizeOurGame } from '../lib/ourGame';
 import { useSteamDates } from '../hooks/useSteamDates';
 import { CopyButton } from './CopyButton';
 
@@ -17,6 +18,9 @@ interface ReportExportSectionProps {
   setCompetitors: React.Dispatch<React.SetStateAction<CompetitorGame[]>>;
   checklist: ChecklistItem[];
   setChecklist: React.Dispatch<React.SetStateAction<ChecklistItem[]>>;
+  /** Rapora girmez, yalnızca yedeğe yazılır */
+  ourGame?: OurGame;
+  setOurGame: (value: OurGame) => void;
 }
 
 export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
@@ -29,6 +33,8 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   setCompetitors,
   checklist,
   setChecklist,
+  ourGame,
+  setOurGame,
 }) => {
   const competitors = useSteamDates(savedCompetitors);
   const doneCount = checklist.filter((i) => i.isDone).length;
@@ -204,6 +210,7 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
       targetDate,
       competitors: savedCompetitors,
       checklist,
+      ourGame,
     };
 
     const filename = `${myGameTitle.replace(/[^a-zA-Z0-9_\u00C0-\u017F-]/g, '_')}_Yedek.json`;
@@ -235,6 +242,8 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
         if (Array.isArray(parsed.checklist)) {
           setChecklist(parsed.checklist);
         }
+        const savedGame = normalizeOurGame(parsed.ourGame);
+        if (savedGame) setOurGame(savedGame);
         setBackupStatus('Yedek geri yüklendi.');
         setTimeout(() => setBackupStatus(null), 3000);
       } catch {

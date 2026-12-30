@@ -1,4 +1,5 @@
-import type { TeamDoc } from '../types';
+import type { OurGame, TeamDoc } from '../types';
+import { byId } from './ourGame';
 
 /** Alan sırasına bakmadan karşılaştırır (veritabanı JSON alanlarını yeniden sıralar). */
 export const deepEqual = (a: unknown, b: unknown): boolean => {
@@ -48,6 +49,22 @@ const mergeList = <T extends { id: string }>(base: T[], local: T[], remote: T[])
   return merged;
 };
 
+const mergeOurGame = (base?: OurGame, local?: OurGame, remote?: OurGame): OurGame | undefined => {
+  // Sitenin eski sürümü açık kalmış bir cihaz bu alanı bilmeden kaydeder; eksik olması silindiği anlamına gelmez.
+  if (!remote || !local) return local ?? remote;
+  const before = base ?? { appId: 0, followers: [], wishlist: [], notes: [] };
+  const appId = pick(before.appId, local.appId, remote.appId);
+  const notes = byId(mergeList(before.notes, local.notes, remote.notes));
+  // Sayılar oyuna aittir; iki farklı oyunun günleri birbirine karıştırılmaz.
+  if (local.appId !== remote.appId) return { ...(appId === local.appId ? local : remote), notes };
+  return {
+    appId,
+    followers: byId(mergeList(before.followers, local.followers, remote.followers)),
+    wishlist: byId(mergeList(before.wishlist, local.wishlist, remote.wishlist)),
+    notes,
+  };
+};
+
 /** base: son ortak hali, local: bu cihaz, remote: bulut. */
 export const mergeDocs = (base: TeamDoc, local: TeamDoc, remote: TeamDoc): TeamDoc => ({
   teamName: pick(base.teamName, local.teamName, remote.teamName),
@@ -56,4 +73,5 @@ export const mergeDocs = (base: TeamDoc, local: TeamDoc, remote: TeamDoc): TeamD
   competitors: mergeList(base.competitors, local.competitors, remote.competitors),
   checklist: mergeList(base.checklist, local.checklist, remote.checklist),
   teamMembers: mergeList(base.teamMembers, local.teamMembers, remote.teamMembers),
+  ourGame: mergeOurGame(base.ourGame, local.ourGame, remote.ourGame),
 });

@@ -35,6 +35,8 @@ oyun-haberleri/
 │   │   ├── RadarSection.tsx       # Hedef tarih ve tarihe göre sıralı çıkış takvimi, elle oyun ekleme
 │   │   ├── FindGamesView.tsx      # Rakip bul: türe göre Steam listesi, hazır co-op listesi, Steam araması
 │   │   ├── GameRow.tsx            # Oyun satırı
+│   │   ├── OurGameSection.tsx     # Oyunumuz: takipçi, istek listesi ve haftalık notlar
+│   │   ├── TrendChart.tsx         # Tek çizgili grafik
 │   │   ├── MarketingSection.tsx   # Nerede paylaşılır (Reddit, Discord, vb.)
 │   │   ├── PitchStudioSection.tsx # Hazır mesajlar; boş alanlar köşeli parantezle kalır
 │   │   ├── ChecklistSection.tsx   # Lansman kontrol listesi + her madde için açılabilir adım adım nasıl yapılır kılavuzu
@@ -44,6 +46,7 @@ oyun-haberleri/
 │   │   └── Modal.tsx, CopyButton.tsx # Ortak pencere ve kopyalama düğmesi
 │   ├── hooks/
 │   │   ├── useSteamDates.ts       # Oyunları Steam'deki güncel tarihle gösterme
+│   │   ├── useOurGame.ts          # Bağlı oyunun Steam bilgisi ve günlük takipçi kaydı
 │   │   ├── useAuth.ts             # Açık Supabase oturumu
 │   │   └── useTeamWorkspace.ts    # Ekipler, düzenleme, eşitleme ve çevrim içi listesi
 │   ├── lib/
@@ -57,6 +60,9 @@ oyun-haberleri/
 │   │   ├── steamCalendar.ts       # Yaklaşan festivaller, indirim çakışması ve Next Fest uygunluğu
 │   │   ├── genreGames.ts          # Tür listesini alma ve cihazda saklama
 │   │   ├── steamDates.ts          # Güncel tarihleri alma ve cihazda saklama
+│   │   ├── ourGame.ts             # Oyunumuz kaydı ve haftalık hesap
+│   │   ├── steamGame.ts           # Bağlı oyunun bilgisini alma
+│   │   ├── wishlistCsv.ts         # Steamworks istek listesi dosyasını okuma
 │   │   ├── suggestDate.ts         # Daha sakin çıkış günü önerisi (perşembe)
 │   │   ├── steamLinks.ts          # Steam mağaza bağlantıları
 │   │   └── dates.ts               # Türkçe tarih yazımı
@@ -77,10 +83,12 @@ oyun-haberleri/
 ├── api/
 │   ├── _release.js                # Steam tarihini sitenin biçimine çevirme (ortak)
 │   ├── steam-dates.js             # Verilen oyunların güncel çıkış tarihi (Vercel işlevi)
+│   ├── steam-game.js              # Bir oyunun bilgisi, takipçi ve oyuncu sayısı (Vercel işlevi)
 │   ├── steam-genre.js             # Türe göre çıkacak oyunlar (Vercel işlevi)
 │   └── steam-search.js            # Ada göre Steam araması (Vercel işlevi)
 ├── supabase/
-│   └── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
+│   ├── guvenli-kurulum.sql        # Tablolar, erişim kuralları ve eski ekiplerin taşınması
+│   └── takipci-kaydi.sql          # Takipçi sayısını her gün kaydeden zamanlı iş (isteğe bağlı)
 ├── PROJECT_PLAN.md                # Fazlar ve kilometre taşları (Faz 1-10 tamamlandı)
 ├── AGENT.md                       # Bu dosya (Devir teslim kılavuzu)
 ├── README.md                      # Proje tanıtım ve çalıştırma rehberi
@@ -122,11 +130,15 @@ oyun-haberleri/
   - ✅ Arayüz sadeleştirildi (30 Aralık 2026): kartlar yerine tek çıkış takvimi, ikon ve rozet yok, açık/koyu tema.
   - ✅ Giriş ekranı yenilendi (30 Aralık 2026): kullanıcı resmî site havası istemiyor; oyun kapakları ve samimi başlık.
   - ✅ Bütün türler için rakip listesi (30 Aralık 2026): "Rakip bul" 87 türü Steam'den getirir. "Video fikirleri" kullanıcının isteğiyle kaldırıldı.
+  - ✅ "Oyunumuz" bölümü (30 Aralık 2026): Steam sayfası bağlanır; takipçi, istek listesi (CSV) ve haftalık notlar.
 
 * **Bilinmesi Gerekenler:**
   - `main` dalına gönderilen her şey canlı siteye (https://cikmadanonce-teal.vercel.app/) çıkar.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-05`, `2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz, kullanıcının çıkardığı hazır oyun geri gelmez.
+  - Oyunumuz verisi ekip kaydındaki `ourGame` alanındadır. Eksik olması silindi demek değildir; sitenin eski sürümü açık kalmış cihaz bu alanı göndermez (`teamMerge.ts`).
+  - İstek listesi sayısını Steam yalnızca oyunun sahibine verir; bu yüzden CSV ile yüklenir. Steamworks anahtarı istenmez ve saklanmaz.
+  - `supabase/takipci-kaydi.sql` çalıştırılmadıysa takipçi yalnızca sitenin açıldığı günler kaydedilir; site bozulmaz.
   - Takip edilen oyunların tarihi günde bir kez Steam'den alınır ve yalnızca gösterirken uygulanır (`useSteamDates`); ekip kaydına yazılmaz. Çıkmış oyunlara ve elle yazılmış tarihlere dokunulmaz.
   - Tür listesi `IStoreQueryService/Query` servisinden, 23 numaralı sıralamayla (istek listesi sırası) gelir. Anahtar istemez ama Valve belgelemez, haber vermeden değişebilir. Cevap Vercel'de 6 saat saklanır. `store.steampowered.com/search/results` art arda isteklerde engelliyor, kullanılmamalıdır.
   - Tür listesindeki popülerlik seviyesi genel istek listesi sırasından tahmindir (ilk 150 ve ilk 400; `steam-genre.js` içindeki `tierFor`).

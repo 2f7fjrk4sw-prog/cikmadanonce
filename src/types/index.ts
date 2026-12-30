@@ -120,6 +120,36 @@ export interface TeamWorkspace {
   ownerId?: string | null;
 }
 
+/** Bir gündeki Steam takipçi sayısı; id gündür (YYYY-MM-DD) */
+export interface FollowerDay {
+  id: string;
+  count: number;
+}
+
+/** Steamworks CSV'sinden bir günün istek listesi hareketi; id gündür */
+export interface WishlistDay {
+  id: string;
+  adds: number;
+  deletes: number;
+  /** Satın alınan, etkinleştirilen ve hediye edilenler */
+  bought: number;
+}
+
+/** O hafta yapılanlar; id haftanın pazartesisidir */
+export interface WeekNote {
+  id: string;
+  text: string;
+}
+
+/** Ekibin kendi oyununun Steam verileri */
+export interface OurGame {
+  /** Bağlı oyun yoksa 0 */
+  appId: number;
+  followers: FollowerDay[];
+  wishlist: WishlistDay[];
+  notes: WeekNote[];
+}
+
 /** Bir ekibin birlikte düzenlenen bütün içeriği */
 export interface TeamDoc {
   teamName: string;
@@ -128,4 +158,6 @@ export interface TeamDoc {
   competitors: CompetitorGame[];
   checklist: ChecklistItem[];
   teamMembers: TeamMember[];
+  /** Hiç oyun bağlanmadıysa yoktur */
+  ourGame?: OurGame;
 }

@@ -11,6 +11,7 @@
   --warn: #bd2408;
   --on-page: #141414;
   --page: #f7b92c;
+  --chart: #008f86;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --line: #353535;
     --field: #232323;
     --warn: #ff8463;
+    --chart: #12a594;
   }
 }
 

@@ -26,3 +26,8 @@ export const readRelease = (release) => {
       return { releaseDate: release.is_coming_soon || release.coming_soon_display ? '' : day };
   }
 };
+
+export const statusOf = (item) => {
+  if (item.release?.is_coming_soon) return 'upcoming';
+  return item.release?.is_early_access ? 'early_access' : 'released';
+};

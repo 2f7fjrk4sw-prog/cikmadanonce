@@ -1,14 +1,9 @@
-import { readRelease } from './_release.js';
+import { readRelease, statusOf } from './_release.js';
 
 // Verilen oyunların Steam'deki güncel çıkış tarihleri. Kullanım: /api/steam-dates?ids=1774880,2109770
 
 const STEAM_ITEMS = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1/';
 const MAX_GAMES = 50;
-
-const statusOf = (item) => {
-  if (item.release?.is_coming_soon) return 'upcoming';
-  return item.release?.is_early_access ? 'early_access' : 'released';
-};
 
 export default async function handler(req, res) {
   const ids = String(req.query.ids ?? '');

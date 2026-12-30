@@ -1,4 +1,7 @@
 /* ---------- Sayfa renkleri ---------- */
+.app[data-tab='game'] {
+  --page: #45c9c0;
+}
 .app[data-tab='checklist'] {
   --page: #7fca68;
 }
@@ -455,6 +458,121 @@ input[type='checkbox']:checked {
   align-items: center;
   gap: 10px 14px;
   margin-top: 24px;
+}
+
+/* ---------- Oyunumuz ---------- */
+.connect {
+  max-width: 520px;
+  margin-top: 18px;
+}
+.our-game {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.our-game img {
+  width: 300px;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  flex: none;
+}
+.countdown.followers strong {
+  font-size: 72px;
+}
+.chart {
+  position: relative;
+  margin: 10px 0 6px;
+  min-height: 230px;
+}
+.chart svg {
+  display: block;
+  touch-action: pan-y;
+}
+.chart text {
+  fill: var(--mute);
+  font-size: 13px;
+}
+.chart .chart-value {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.chart-grid {
+  stroke: var(--line);
+}
+.chart-cross {
+  stroke: var(--mute);
+}
+.chart-line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart-dot {
+  fill: var(--chart);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart-tip {
+  position: absolute;
+  top: -22px;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.page section > .form-end {
+  margin-top: 14px;
+}
+.choices-list {
+  max-width: 520px;
+  margin-top: 14px;
+}
+.weeks {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--ink);
+}
+.weeks th,
+.weeks td {
+  padding: 10px 18px 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.weeks thead th {
+  color: var(--mute);
+}
+.weeks tbody th {
+  white-space: nowrap;
+}
+.weeks tbody td {
+  font-weight: 600;
+}
+.weeks td:last-child {
+  width: 45%;
+  padding: 4px 0;
+}
+.weeks small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.weeks textarea {
+  display: block;
+  field-sizing: content;
+  min-height: 42px;
+  font-weight: 400;
 }
 
 /* ---------- Yapılacaklar ---------- */
@@ -955,8 +1073,49 @@ pre {
     margin-inline: -8px;
   }
   .tab {
-    padding: 11px 8px;
-    font-size: 15px;
+    padding: 11px 5px;
+    font-size: 14px;
+  }
+  .our-game {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .our-game img {
+    width: 100%;
+  }
+  .countdown.followers strong {
+    font-size: 48px;
+  }
+  .weeks thead {
+    display: none;
+  }
+  .weeks tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .weeks tbody th,
+  .weeks tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .weeks tbody th,
+  .weeks td:last-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .weeks td:last-child {
+    margin-top: 6px;
+  }
+  .weeks td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--mute);
   }
   input:not([type='checkbox']),
   select,
@@ -1053,8 +1212,8 @@ pre {
 
 @media (max-width: 360px) {
   .tab {
-    padding-inline: 5px;
-    font-size: 14px;
+    padding-inline: 2px;
+    font-size: 12.5px;
   }
 }
 

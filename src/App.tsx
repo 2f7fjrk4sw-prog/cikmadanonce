@@ -5,6 +5,7 @@ import { signOut } from './lib/auth';
 
 import { Navbar, type ActiveTab } from './components/Navbar';
 import { RadarSection } from './components/RadarSection';
+import { OurGameSection } from './components/OurGameSection';
 import { PromotionHubSection } from './components/PromotionHubSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { GuideSection } from './components/GuideSection';
@@ -14,6 +15,7 @@ import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { CloudSyncModal } from './components/CloudSyncModal';
 import { TeamManagementModal } from './components/TeamManagementModal';
 import { useAuth } from './hooks/useAuth';
+import { useOurGame } from './hooks/useOurGame';
 import { useTeamWorkspace } from './hooks/useTeamWorkspace';
 
 import './App.css';
@@ -33,6 +35,9 @@ function App() {
 
   const workspace = useTeamWorkspace(user);
   const { doc, activeTeam, syncStatus, isLoadingTeam } = workspace;
+  // Hangi bölüm açık olursa olsun bugünün takipçi sayısı kaydedilsin diye burada çağrılır.
+  const isInside = !!user || isGuest;
+  const steam = useOurGame(isInside && !isLoadingTeam ? (doc.ourGame?.appId ?? 0) : 0, !!user, workspace.setOurGame);
 
   const setGuest = (value: boolean) => {
     localStorage.setItem(GUEST_KEY, String(value));
@@ -105,6 +110,20 @@ function App() {
           />
         )}
 
+        {!isLoadingTeam && activeTab === 'game' && (
+          <OurGameSection
+            key={activeTeam.id}
+            ourGame={doc.ourGame}
+            setOurGame={workspace.setOurGame}
+            steam={steam}
+            isSignedIn={!!user}
+            myGameTitle={doc.myGameTitle}
+            setMyGameTitle={workspace.setMyGameTitle}
+            targetDate={doc.targetDate}
+            setTargetDate={workspace.setTargetDate}
+          />
+        )}
+
         {!isLoadingTeam && activeTab === 'checklist' && (
           <ChecklistSection checklist={doc.checklist} setChecklist={workspace.setChecklist} />
         )}
@@ -131,6 +150,8 @@ function App() {
             setCompetitors={workspace.setCompetitors}
             checklist={doc.checklist}
             setChecklist={workspace.setChecklist}
+            ourGame={doc.ourGame}
+            setOurGame={workspace.setOurGame}
           />
         )}
       </main>

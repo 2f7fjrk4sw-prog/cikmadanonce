@@ -1,10 +1,11 @@
 import React from 'react';
 import type { TeamWorkspace } from '../types';
 
-export type ActiveTab = 'radar' | 'checklist' | 'promo' | 'guide' | 'report';
+export type ActiveTab = 'radar' | 'game' | 'checklist' | 'promo' | 'guide' | 'report';
 
 const TABS: { id: ActiveTab; label: string }[] = [
   { id: 'radar', label: 'Rakipler' },
+  { id: 'game', label: 'Oyunumuz' },
   { id: 'checklist', label: 'Yapılacaklar' },
   { id: 'promo', label: 'Tanıtım' },
   { id: 'guide', label: 'Steam' },

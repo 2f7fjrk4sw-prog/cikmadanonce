@@ -2,6 +2,7 @@ import type { TeamDoc, TeamMember, TeamWorkspace } from '../types';
 import { initialCompetitors, refreshCompetitors } from '../data/competitors';
 import { initialChecklist, refreshChecklist } from '../data/launchChecklist';
 import { initialTeamMembers } from '../data/teamMembers';
+import { normalizeOurGame } from './ourGame';
 
 // Yerel kayıt katmanı. Panel her zaman önce buraya yazar, bulut sonra gelir.
 const TEAMS_KEY = 'radar_teams_directory_v1';
@@ -50,6 +51,7 @@ export const normalizeDoc = (value: Partial<TeamDoc> | null | undefined, fallbac
   teamMembers: list<TeamMember & { passcode?: string }>(value?.teamMembers, fallback.teamMembers).map(
     ({ passcode: _passcode, ...member }) => member
   ),
+  ourGame: normalizeOurGame(value?.ourGame) ?? fallback.ourGame,
 });
 
 export const docFromTeam = (team?: Partial<TeamWorkspace>): TeamDoc => ({
@@ -78,9 +80,9 @@ export const loadDoc = (id: string): StoredDoc | null => {
   return { ...normalizeDoc(raw, docFromTeam()), updatedAt: raw.updatedAt };
 };
 export const saveDoc = (id: string, doc: TeamDoc): void => {
-  const { teamName, myGameTitle, targetDate, competitors, checklist, teamMembers } = doc;
+  const { teamName, myGameTitle, targetDate, competitors, checklist, teamMembers, ourGame } = doc;
   write(docKey(id), {
-    teamName, myGameTitle, targetDate, competitors, checklist, teamMembers,
+    teamName, myGameTitle, targetDate, competitors, checklist, teamMembers, ourGame,
     updatedAt: new Date().toISOString(),
   });
 };

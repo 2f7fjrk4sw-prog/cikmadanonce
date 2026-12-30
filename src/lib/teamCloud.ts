@@ -68,7 +68,9 @@ const toTeam = (row: TeamRow): CloudTeam => {
   };
 };
 
-const toState = ({ competitors, checklist, teamMembers }: TeamDoc) => ({ competitors, checklist, teamMembers });
+const toState = ({ competitors, checklist, teamMembers, ourGame }: TeamDoc) => ({
+  competitors, checklist, teamMembers, ourGame,
+});
 
 const fail = (error: { message: string } | null): void => {
   if (error) throw new Error(error.message);
