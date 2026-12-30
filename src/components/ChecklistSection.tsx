@@ -62,11 +62,21 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({ checklist, s
 
   return (
     <>
-      <div className="page-head">
+      <div className="band">
         <h1>Yapılacaklar</h1>
         <button type="button" className="btn" onClick={() => setShowAddModal(true)}>
           Görev ekle
         </button>
+      </div>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-label="Biten görevler"
+        aria-valuemin={0}
+        aria-valuemax={checklist.length}
+        aria-valuenow={doneCount}
+      >
+        <div style={{ width: `${checklist.length > 0 ? (doneCount / checklist.length) * 100 : 0}%` }} />
       </div>
       <div className="list-tools">
         <span>

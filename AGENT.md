@@ -23,7 +23,7 @@
 ## 🏗 Teknik Mimari ve Dosya Yapısı
 
 * **Framework:** React 19 (TypeScript) + Vite
-* **Stil:** Düz listeler, tek yazı tipi (Archivo), nötr tonlar. Cihazın açık/koyu ayarına uyar. Renkler `src/index.css`, düzen `src/App.css` içindedir.
+* **Stil:** Düz listeler, tek yazı tipi (Archivo; başlıklar geniş ve kalın). Zemin nötr, her sayfanın kendi düz rengi var (`src/App.css` başındaki `data-tab` renkleri). Cihazın açık/koyu ayarına uyar. Renkler `src/index.css`, düzen `src/App.css` içindedir.
 
 ```text
 oyun-haberleri/
@@ -87,7 +87,7 @@ oyun-haberleri/
    Şifreler hiçbir zaman `localStorage`'a, ekip verisine ya da belgelere yazılmaz.
 3. **TypeScript Verbatim Module Syntax:** Tip importları daima `import type { ... } from '...'` formatında olmalıdır.
 4. **Temiz Derleme:** Her değişiklikten sonra `npm run build` ve `npm run lint` çalıştırılmalıdır (0 hata, 0 uyarı standardı).
-5. **Sade arayüz (kullanıcı isteği, 30 Aralık 2026):** Yapay zeka şablonu gibi görünen öğeler eklenmez: kutu içinde kutu, her satırda ikon, renkli rozet ve hap düğme, emoji, sayfa başı tanıtım kutusu, Her Kelimesi Büyük başlık. Yeni içerik düz liste olarak yazılır; kırmızı yalnızca gerçek uyarıda kullanılır.
+5. **Sade arayüz (kullanıcı isteği, 30 Aralık 2026):** Yapay zeka şablonu gibi görünen öğeler eklenmez: kutu içinde kutu, her satırda ikon, renkli rozet ve hap düğme, emoji, sayfa başı tanıtım kutusu, Her Kelimesi Büyük başlık. Tamamen siyah-beyaz hali de monoton bulundu; canlılık düz sayfa renklerinden, büyük yazıdan ve oyun görsellerinden gelir. Yeni içerik düz liste olarak yazılır; kırmızı yalnızca gerçek uyarıda kullanılır.
 6. **Anlaşılır & Açıklayıcı Git Commit Standartları (Human-Readable Commits):**
    - GitHub commit mesajları herkesin (ekip arkadaşları, geliştiriciler, dış gözler) ilk bakışta ne yapıldığını hemen kavrayabileceği netlikte yazılmalıdır.
    - Format: `[Tür/Modül]: Net ve Anlaşılır Açıklama` (Örn: `feat(güvenlik): Ekip şifreli giriş ekranı, oturum yönetimi ve şifre değiştirme özelliği eklendi`).

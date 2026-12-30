@@ -94,7 +94,7 @@ Geliştirme sunucusu varsayılan olarak `http://localhost:5173/` adresinde çal�
 ## 🛠 Teknoloji Yığını
 
 * **Ön Yüz:** React 19 + TypeScript + Vite
-* **Stil:** Düz listeler, Archivo yazı tipi, açık ve koyu tema
+* **Stil:** Düz listeler, her sayfaya ayrı düz renk, Archivo yazı tipi, açık ve koyu tema
 * **Veri:** Curated Datasets + Offline LocalStorage
 * **Linter:** `oxlint`
 

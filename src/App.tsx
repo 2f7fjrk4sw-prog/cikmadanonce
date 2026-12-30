@@ -61,7 +61,7 @@ function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" data-tab={activeTab}>
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}

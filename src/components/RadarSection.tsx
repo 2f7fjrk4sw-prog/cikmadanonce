@@ -322,13 +322,27 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
 
   return (
     <>
-      <section className="release">
-        <div className="release-title">
+      <div className="band">
+        <div>
           <h1>{myGameTitle}</h1>
           <button type="button" className="link" onClick={onOpenTeamModal}>
             Adını değiştir
           </button>
         </div>
+        {daysLeft >= 0 && (
+          <p className="countdown">
+            {daysLeft === 0 ? (
+              <strong>Bugün</strong>
+            ) : (
+              <>
+                <strong>{daysLeft}</strong> gün kaldı
+              </>
+            )}
+          </p>
+        )}
+      </div>
+
+      <section className="release">
         <div className="release-date">
           <label htmlFor="target-date-input">Hedef çıkış</label>
           <input
@@ -338,10 +352,7 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
             onChange={(e) => changeDate(e.target.value)}
             onBlur={() => setDraftDate(null)}
           />
-          <span className="mute">
-            {weekday(targetDate)}
-            {daysLeft > 0 && `, ${daysLeft} gün kaldı`}
-          </span>
+          <span className="mute">{weekday(targetDate)}</span>
         </div>
         <p className={warning ? 'verdict warn' : 'verdict'} role="status">
           {warning ?? 'Bu tarihte takip ettiğiniz büyük bir oyun ya da bilinen bir Steam indirimi yok.'}

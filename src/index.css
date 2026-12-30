@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap');
 
-/* Tek yazı tipi, nötr tonlar. Kırmızı yalnızca uyarıda kullanılır; rengi oyunların görselleri verir. */
+/* Zemin nötr, her sayfanın kendi düz rengi var (App.css, data-tab). Kırmızı yalnızca uyarıda kullanılır. */
 :root {
   color-scheme: light dark;
   --bg: #ffffff;
@@ -9,6 +9,8 @@
   --line: #dadada;
   --field: #f3f3f3;
   --warn: #bd2408;
+  --on-page: #141414;
+  --page: #f7b92c;
 }
 
 @media (prefers-color-scheme: dark) {

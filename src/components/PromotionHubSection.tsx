@@ -28,7 +28,7 @@ export const PromotionHubSection: React.FC<PromotionHubSectionProps> = ({
 
   return (
     <>
-      <div className="page-head">
+      <div className="band">
         <h1>Tanıtım</h1>
       </div>
       <div className="view-bar">

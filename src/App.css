@@ -1,14 +1,31 @@
+/* ---------- Sayfa renkleri ---------- */
+.app[data-tab='checklist'] {
+  --page: #7fca68;
+}
+.app[data-tab='promo'] {
+  --page: #fb8460;
+}
+.app[data-tab='guide'] {
+  --page: #63b5ea;
+}
+.app[data-tab='report'] {
+  --page: #f39bc3;
+}
+
 /* ---------- Yazı ---------- */
 h1 {
-  font-size: 32px;
-  line-height: 1.15;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
 }
 h2 {
-  font-size: 19px;
-  line-height: 1.3;
-  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 800;
+  font-stretch: 115%;
   margin: 40px 0 8px;
 }
 h3 {
@@ -36,15 +53,12 @@ h4 {
   white-space: nowrap;
 }
 .btn:hover:not(:disabled) {
-  background: var(--field);
+  background: var(--page);
+  color: var(--on-page);
 }
 .btn.main {
   background: var(--ink);
   color: var(--bg);
-}
-.btn.main:hover:not(:disabled) {
-  background: var(--ink);
-  opacity: 0.85;
 }
 .link {
   text-decoration: underline;
@@ -81,10 +95,18 @@ textarea {
   opacity: 1;
 }
 input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--ink);
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
   flex: none;
+  cursor: pointer;
+}
+input[type='checkbox']:checked {
+  background: var(--page)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%23141414' stroke-width='2.6'/%3E%3C/svg%3E")
+    center / 100%;
 }
 
 .form {
@@ -131,21 +153,19 @@ input[type='checkbox'] {
   display: flex;
   flex-direction: column;
 }
-.top {
-  border-bottom: 1px solid var(--line);
-}
 .top-inner,
 .page,
 .foot {
   width: 100%;
-  max-width: 960px;
+  max-width: 1040px;
   margin-inline: auto;
   padding-inline: 20px;
 }
 .top-inner {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 24px;
+  padding-top: 10px;
 }
 .team-switch {
   display: flex;
@@ -172,12 +192,10 @@ input[type='checkbox'] {
 }
 .tabs {
   display: flex;
-  gap: 22px;
   flex: 1;
 }
 .tab {
-  padding: 15px 0 12px;
-  border-bottom: 3px solid transparent;
+  padding: 12px 16px;
   color: var(--mute);
   white-space: nowrap;
 }
@@ -185,9 +203,9 @@ input[type='checkbox'] {
   color: var(--ink);
 }
 .tab[aria-current='page'] {
-  color: var(--ink);
+  background: var(--page);
+  color: var(--on-page);
   font-weight: 600;
-  border-color: var(--ink);
 }
 .top-account {
   display: flex;
@@ -196,7 +214,7 @@ input[type='checkbox'] {
 }
 .page {
   flex: 1;
-  padding-block: 36px 64px;
+  padding-block: 0 64px;
 }
 .foot {
   display: flex;
@@ -211,17 +229,46 @@ input[type='checkbox'] {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--ink);
+  padding-block: 14px;
 }
-.page-head {
+/* Başlık bandı: border-image, tek rengi ekranın iki kenarına kadar taşır. */
+.band {
+  --ink: var(--on-page);
+  --mute: var(--on-page);
+  --bg: #ffffff;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 14px;
+  gap: 14px 32px;
+  padding-block: 32px;
+  margin-bottom: 26px;
+  border-image: conic-gradient(var(--page) 0 0) fill 0 / 0 / 0 100vmax;
+  color: var(--on-page);
+}
+.band > div:first-child {
+  flex: 1 1 min-content;
+}
+.band .link {
+  margin-top: 8px;
+}
+.band .btn:hover:not(:disabled) {
+  background: var(--on-page);
+  color: #ffffff;
+}
+.countdown {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.countdown strong {
+  font-size: 96px;
+  line-height: 0.8;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.04em;
 }
 .head-actions {
   display: flex;
@@ -247,29 +294,21 @@ input[type='checkbox'] {
   color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  text-decoration-color: var(--page);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 7px;
 }
 
 /* ---------- Rakipler ---------- */
 .release {
   margin-bottom: 44px;
 }
-.release-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-}
-.release-title h1 {
-  font-size: 44px;
-}
 .release-date {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin: 14px 0 12px;
+  margin: 0 0 12px;
 }
 .release-date input {
   width: auto;
@@ -288,11 +327,11 @@ input[type='checkbox'] {
 }
 
 .games {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
 }
 .game-row {
   display: grid;
-  grid-template-columns: 150px 120px minmax(0, 1fr) auto;
+  grid-template-columns: 140px 176px minmax(0, 1fr) auto;
   gap: 18px;
   align-items: center;
   padding: 12px 0;
@@ -301,6 +340,18 @@ input[type='checkbox'] {
 .game-art {
   aspect-ratio: 460 / 215;
   background: var(--field);
+  transition: transform 0.15s;
+}
+.game-row:hover .game-art {
+  transform: rotate(-2deg) scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-art {
+    transition: none;
+  }
+  .game-row:hover .game-art {
+    transform: none;
+  }
 }
 .game-art img {
   display: block;
@@ -331,6 +382,7 @@ input[type='checkbox'] {
 .game-side {
   display: grid;
   justify-items: end;
+  min-width: 130px;
   gap: 4px;
   white-space: nowrap;
   color: var(--mute);
@@ -345,7 +397,7 @@ input[type='checkbox'] {
 .sale-row,
 .my-row {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-columns: 140px minmax(0, 1fr);
   gap: 18px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
@@ -354,10 +406,17 @@ input[type='checkbox'] {
   color: var(--mute);
 }
 .my-row {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--page);
+  color: var(--on-page);
   margin-inline: -12px;
-  padding: 14px 12px;
+  padding: 18px 12px;
+  align-items: center;
+}
+.my-row strong {
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 800;
+  font-stretch: 115%;
 }
 .find-bar {
   display: flex;
@@ -375,6 +434,16 @@ input[type='checkbox'] {
 }
 
 /* ---------- Yapılacaklar ---------- */
+.progress {
+  height: 12px;
+  background: var(--field);
+  margin-bottom: 14px;
+}
+.progress div {
+  height: 100%;
+  background: var(--page);
+  transition: width 0.2s;
+}
 .list-tools {
   display: flex;
   flex-wrap: wrap;
@@ -382,7 +451,7 @@ input[type='checkbox'] {
   gap: 8px 24px;
 }
 .phase ul {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
 }
 .task {
   display: grid;
@@ -397,7 +466,7 @@ input[type='checkbox'] {
   cursor: pointer;
 }
 .task-row input {
-  margin-top: 3px;
+  margin-top: 2px;
 }
 .task-row strong {
   font-weight: 600;
@@ -458,7 +527,7 @@ input[type='checkbox'] {
   width: 80px !important;
 }
 .folds {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
 }
 .folds > li {
   border-bottom: 1px solid var(--line);
@@ -532,7 +601,7 @@ pre {
   margin-bottom: 10px;
 }
 .fests {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
   margin-top: 24px;
 }
 .fests li,
@@ -548,7 +617,7 @@ pre {
   max-width: 68ch;
 }
 .rules {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
 }
 .rules dt {
   font-weight: 600;
@@ -673,11 +742,26 @@ pre {
 }
 
 /* ---------- Giriş ---------- */
+:root:has(.login-form) {
+  color-scheme: light;
+  --bg: var(--page);
+  --ink: #141414;
+  --mute: #3d3413;
+  --line: #141414;
+  --field: #ffffff;
+  --warn: #8f1500;
+}
+.login-form .btn.main {
+  color: #ffffff;
+}
 .login {
   width: 100%;
   max-width: 400px;
   margin-inline: auto;
   padding: 12vh 20px 40px;
+}
+.login h1 {
+  font-size: 34px;
 }
 .login > p {
   margin: 8px 0 28px;
@@ -706,10 +790,19 @@ pre {
 /* ---------- Telefon ---------- */
 @media (max-width: 720px) {
   h1 {
-    font-size: 28px;
+    font-size: 32px;
   }
-  .release-title h1 {
-    font-size: 34px;
+  .band {
+    padding-block: 22px;
+    margin-bottom: 20px;
+  }
+  .countdown {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 16px;
+  }
+  .countdown strong {
+    font-size: 60px;
   }
   .top-inner {
     flex-wrap: wrap;
@@ -722,17 +815,17 @@ pre {
     padding-inline: 16px;
   }
   .page {
-    padding-block: 24px 48px;
+    padding-block: 0 48px;
   }
   .tabs {
     order: 3;
     flex: 1 0 100%;
     justify-content: space-between;
-    gap: 10px;
-    overflow-x: auto;
+    margin-inline: -8px;
   }
   .tab {
-    padding: 12px 0 9px;
+    padding: 11px 8px;
+    font-size: 15px;
   }
   input:not([type='checkbox']),
   select,
@@ -740,7 +833,7 @@ pre {
     min-height: 44px;
   }
   .game-row {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-columns: 108px minmax(0, 1fr) auto;
     gap: 2px 12px;
     align-items: start;
   }
@@ -760,6 +853,7 @@ pre {
     margin-top: 4px;
   }
   .game-side {
+    min-width: 0;
     order: 2;
     grid-column: 3;
     font-size: 15px;
@@ -807,6 +901,13 @@ pre {
   }
   .modal {
     padding: 20px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tab {
+    padding-inline: 5px;
+    font-size: 14px;
   }
 }
 

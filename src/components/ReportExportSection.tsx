@@ -280,7 +280,7 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   return (
     <>
       <div className="no-print">
-        <div className="page-head">
+        <div className="band">
           <h1>Rapor</h1>
           <div className="head-actions">
             <CopyButton text={markdownContent} label="Kopyala" />

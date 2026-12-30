@@ -49,7 +49,7 @@ export const GuideSection: React.FC<GuideSectionProps> = ({ targetDate }) => {
 
   return (
     <>
-      <div className="page-head">
+      <div className="band">
         <h1>Steam takvimi</h1>
       </div>
 
