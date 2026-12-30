@@ -848,8 +848,28 @@ pre {
   margin: 0;
   font-size: 22px;
 }
-.modal form + form {
-  margin-top: 36px;
+.account > li {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.account > li > p {
+  margin-top: 6px;
+}
+.account > li > form {
+  margin-top: 16px;
+}
+.account-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.account-row .link {
+  flex: none;
+}
+.account-email {
+  display: block;
+  overflow-wrap: anywhere;
 }
 .modal .form-end {
   margin-top: 4px;
