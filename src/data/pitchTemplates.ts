@@ -3,9 +3,8 @@ import type { PitchTemplate } from '../types';
 export const pitchTemplates: PitchTemplate[] = [
   {
     id: 'pitch-streamer',
-    title: 'Yayıncılara 4-Pack Key Gönderme Şablonu (Twitch / YouTube)',
+    title: 'Yayıncıya e-posta',
     category: 'Streamer 4-Pack',
-    badge: 'En Yüksek Geri Dönüş 🎯',
     subject: 'Arkadaş grubunuzla kaos için 4 Steam Key: [Oyununuzun Adı] (Lethal Company / Content Warning sevenlere)',
     templateBody: `Merhaba [Yayıncı Adı],
 
@@ -17,10 +16,10 @@ Oyun kısaca: [1 Cümlelik Kaotik Mekanik Örn: Arkadaşlarınızla terk edilmi�
 
 Tek başınıza oynamak eğlenceli olmayacağı için, yayın ekibinizle / arkadaşlarınızla birlikte deneyebilmeniz adına aşağıya 4 adet Steam Key bırakıyoruz:
 
-🔑 Key 1: [STEAM-KEY-1]
-🔑 Key 2: [STEAM-KEY-2]
-🔑 Key 3: [STEAM-KEY-3]
-🔑 Key 4: [STEAM-KEY-4]
+Key 1: [STEAM-KEY-1]
+Key 2: [STEAM-KEY-2]
+Key 3: [STEAM-KEY-3]
+Key 4: [STEAM-KEY-4]
 
 Steam Mağaza Sayfası: [Steam Linkiniz]
 30 Saniyelik Komik Oynanış Klibi: [Klip Linki]
@@ -37,9 +36,8 @@ Sevgiler,
   },
   {
     id: 'pitch-press',
-    title: 'Oyun Basını & Editörler İçin Lansman Bülteni (PC Gamer, IGN, RockPaperShotgun)',
+    title: 'Basın bülteni',
     category: 'Press / News',
-    badge: 'Resmi Basın Duyurusu 📰',
     subject: '[BASIN BÜLTENİ] Friendslop Kaosu Geri Döndü: [Oyun Adı] Steam’de Çıktı!',
     templateBody: `Sayın Editör,
 
@@ -73,9 +71,8 @@ Saygılarımla,
   },
   {
     id: 'pitch-reddit',
-    title: 'Reddit Samimi Hikaye Lansman Gönderisi (r/IndieGaming & r/gaming)',
+    title: 'Reddit gönderisi',
     category: 'Reddit Launch',
-    badge: 'Organik İstek Listesi Mıknatısı 🚀',
     subject: 'r/IndieGaming için Gönderi Başlığı: "Arkadaşımla 1.5 yıldır boş zamanlarımızda yaptığımız yakınlık sesli komik co-op oyunu sonunda Steam de çıktı! İşte başımıza gelenler..."',
     templateBody: `Başlık:
 After 1.5 years of development after our day jobs, my friends and I finally released our chaotic co-op game "[Oyun Adı]" on Steam! Here is our favorite moment so far [GIF/Video]
@@ -102,56 +99,29 @@ Would love to hear your brutally honest feedback and what mechanics we should ad
     ],
   },
   {
-    id: 'pitch-tiktok',
-    title: 'TikTok & Shorts Viral Kurgu Senaryoları (5 Altın Kural)',
-    category: 'TikTok Hook',
-    badge: 'Milyonlarca İzlenme Taktikleri 📱',
-    subject: 'Friendslop Türü İçin 3 Saniyede İzleyiciyi Kilitleyen Video Formatları',
-    templateBody: `🎬 VİRAL SENARYO 1: "İhanet / Arkadaşını Satma"
-- 00:00 - 00:02: Arkadaşınız bir canavardan kaçarken veya tuzaktayken kapıyı yüzüne kilitlediğiniz an.
-- Ses: Arkadaşınızın yakınlık sesinden gelen çığlığı: "KAPIYI AÇ LÜTFEN KAPIYI AÇ!!"
-- Ekrandaki Yazı: "Arkadaşınızı satacağınız o oyun: [Oyun Adı]..."
-
-🎬 VİRAL SENARYO 2: "Uzaklaşan Çığlık (Fizik Komedisi)"
-- 00:00 - 00:03: Bir uçurum veya yüksekten düşme anı.
-- Ses: Arkadaşınız düşerken sesi tizleşerek yankılanıp kayboluyor.
-- Ekrandaki Yazı: "Proximity chat in [Oyun Adı] was a mistake 😭"
-
-🎬 VİRAL SENARYO 3: "Sessiz Olmamız Gerekiyordu Ama..."
-- 00:00 - 00:03: Canavarın yanından sessizce geçerken birinin hapşırması veya saçma bir ses çıkarması.
-- Canavarın aniden o kişiye dönüp saldırması.
-- Ekrandaki Yazı: "We told him to stay quiet for 5 seconds in [Oyun Adı]..."`,
-    tips: [
-      'Oyunun introsunu, logosunu veya menüsünü asla videonun başına koymayın.',
-      'Yazıları ekranın ortasına koyun, alt yazıları kelime kelime renkli parlatın.',
-      'Yorum kısmında Steam adını sabitleyin (Pin): "Oyun adı: [Oyun Adı] - Steam de wishlist e ekleyebilirsiniz!"',
-    ],
-  },
-  {
     id: 'pitch-discord',
-    title: 'Discord Topluluk Lansman Duyurusu (@everyone Hype)',
+    title: 'Discord duyurusu',
     category: 'Discord Community',
-    badge: 'İlk 24 Saat Satış Dalgası ⚡️',
-    subject: '🎉 [Oyun Adı] RESMEN STEAM\'DE YAYINDA! (%10 Lansman İndirimiyle)',
+    subject: '[Oyun Adı] Steam\'de çıktı',
     templateBody: `@everyone
-🚨 **BEKLENEN GÜN GELDİ! [Oyun Adı] ARTIK STEAM'DE!** 🚨
+**[Oyun Adı] Steam'de çıktı!**
 
 Aylardır süren alfa testleri, komik bug'lar ve sabaha kadar süren kodlamaların ardından sonunda [Oyun Adı] Steam mağazasında tüm dünyaya açıldı!
 
-🎮 **Oyunu Buradan Kapın:** [Steam Linkiniz]
-💸 **Lansman Fırsatı:** Arkadaşlarınıza hediye edebilmeniz için ilk hafta sadece **$[Fiyat]**!
+**Oyunu Buradan Kapın:** [Steam Linkiniz]
+**Lansman Fırsatı:** Arkadaşlarınıza hediye edebilmeniz için ilk hafta sadece **$[Fiyat]**!
 
-🔥 **Lansman Özellikleri:**
+**Lansman Özellikleri:**
 • 4 Kişilik Çevrim İçi Eşli Kaos
 • Dinamik Yakınlık Sesi (Proximity Chat)
 • [1 Cümlelik Kaotik Mekanik]
 
-🏆 **Lansman Çekilişi:**
+**Lansman Çekilişi:**
 Bu duyuruya 🎉 emojisi bırakan 3 kişiye yayıncı arkadaşlarına hediye edebilmeleri için ek Steam Anahtarı hediye edeceğiz!
 
 Oynadıktan sonra Steam üzerinden dürüst bir inceleme (Review) bırakmayı lütfen unutmayın; bağımsız bir ekip olarak her yorumunuz bizi Steam algoritmasında yukarılara taşıyor.
 
-Gelin ses kanallarına, kaos başlasın! 🍻
+Gelin ses kanallarına, kaos başlasın!
 — [Adınız / Ekip Adınız]`,
     tips: [
       'Lansman anında Discord sunucunuzdaki çekirdek kitleyi ses kanallarına davet edin.',

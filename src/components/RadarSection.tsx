@@ -1,39 +1,20 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import type { CompetitorGame, WishlistTier, GameReleaseStatus } from '../types';
-import {
-  marketDiscoveryDatabase,
-  type MarketDiscoveryGame,
-} from '../data/marketDiscoveryGames';
+import React, { useMemo, useState } from 'react';
+import type { CompetitorGame, GameReleaseStatus, WishlistTier } from '../types';
+import { marketDiscoveryDatabase, type MarketDiscoveryGame } from '../data/marketDiscoveryGames';
 import { toCompetitor } from '../data/competitors';
-import {
-  formatRelease, getReleaseTiming, isBigGame, isUpcomingGame, quarterOf, statusLabel,
-} from '../lib/releaseTiming';
-import {
-  Search,
-  Plus,
-  ExternalLink,
-  AlertTriangle,
-  CheckCircle2,
-  Trash2,
-  Calendar,
-  Gamepad2,
-  Users,
-  Radio,
-  RefreshCw,
-  Check,
-  Globe,
-  HelpCircle,
-  Save,
-} from 'lucide-react';
+import { daysBetween, formatDay, weekday } from '../lib/dates';
+import { formatRelease, getReleaseTiming, isUpcomingGame } from '../lib/releaseTiming';
+import { localToday, saleOn, upcomingFestivals } from '../lib/steamCalendar';
+import { getSteamAppId, getSteamLink } from '../lib/steamLinks';
+import { suggestDate } from '../lib/suggestDate';
+import { Modal } from './Modal';
 
 interface RadarSectionProps {
   competitors: CompetitorGame[];
   setCompetitors: React.Dispatch<React.SetStateAction<CompetitorGame[]>>;
   targetDate: string;
   setTargetDate: (date: string) => void;
-  teamName: string;
   myGameTitle: string;
-  onSaveTeamAndGame: (data: { teamName: string; gameTitle: string; targetDate: string }) => Promise<void>;
   onOpenTeamModal: () => void;
 }
 
@@ -47,58 +28,17 @@ interface LiveSteamItem {
   price: string;
 }
 
-const STEAM_KNOWN_GAMES: Record<string, string> = {
-  'comp-blight': 'https://store.steampowered.com/app/1774880/Blight_Survival/',
-  'blight: survival': 'https://store.steampowered.com/app/1774880/Blight_Survival/',
-  'comp-kingmakers': 'https://store.steampowered.com/app/2109770/Kingmakers/',
-  kingmakers: 'https://store.steampowered.com/app/2109770/Kingmakers/',
-  'comp-repo': 'https://store.steampowered.com/app/3241660/REPO/',
-  'r.e.p.o.': 'https://store.steampowered.com/app/3241660/REPO/',
-  repo: 'https://store.steampowered.com/app/3241660/REPO/',
-  'comp-bigwalk': 'https://store.steampowered.com/app/1478500/Big_Walk/',
-  'big walk': 'https://store.steampowered.com/app/1478500/Big_Walk/',
-  'comp-0': 'https://store.steampowered.com/app/1966720/Lethal_Company/',
-  'lethal company': 'https://store.steampowered.com/app/1966720/Lethal_Company/',
-  'comp-1': 'https://store.steampowered.com/app/2963880/Murky_Divers/',
-  'murky divers': 'https://store.steampowered.com/app/2963880/Murky_Divers/',
-  'murky drivers': 'https://store.steampowered.com/app/2963880/Murky_Divers/',
-  'comp-3': 'https://store.steampowered.com/app/2881650/Content_Warning/',
-  'content warning': 'https://store.steampowered.com/app/2881650/Content_Warning/',
-  'comp-5': 'https://store.steampowered.com/app/2567870/Chained_Together/',
-  'chained together': 'https://store.steampowered.com/app/2567870/Chained_Together/',
-  'comp-4': 'https://store.steampowered.com/app/3097560/Liars_Bar/',
-  "liar's bar": 'https://store.steampowered.com/app/3097560/Liars_Bar/',
-  'liars bar': 'https://store.steampowered.com/app/3097560/Liars_Bar/',
-};
+type Genre = 'upcoming' | 'all' | 'physics' | 'voice' | 'horror' | 'shooter' | 'social';
 
-const getSteamLink = (comp: CompetitorGame | MarketDiscoveryGame): string => {
-  if (STEAM_KNOWN_GAMES[comp.id]) {
-    return STEAM_KNOWN_GAMES[comp.id];
-  }
-  const lowerTitle = (comp.title || '').toLowerCase();
-  for (const [key, link] of Object.entries(STEAM_KNOWN_GAMES)) {
-    if (lowerTitle.includes(key)) {
-      return link;
-    }
-  }
-  let url = (comp.steamUrl || '').trim();
-  if (url.includes('2963840')) {
-    url = url.replace('2963840', '2963880');
-  }
-  if (url.includes('store.steampowered.com/app/')) {
-    return url;
-  }
-  if (url && !url.endsWith('steampowered.com') && !url.endsWith('steampowered.com/')) {
-    return url;
-  }
-  return `https://store.steampowered.com/search/?term=${encodeURIComponent(comp.title)}`;
-};
-
-const getSteamAppId = (url?: string): string | null => {
-  if (!url) return null;
-  const match = url.match(/\/app\/(\d+)/);
-  return match ? match[1] : null;
-};
+const GENRES: { id: Genre; label: string; tags: string[] }[] = [
+  { id: 'upcoming', label: 'Çıkacak oyunlar', tags: [] },
+  { id: 'all', label: 'Bütün oyunlar', tags: [] },
+  { id: 'physics', label: 'Fizik tabanlı', tags: ['friendslop', 'physics'] },
+  { id: 'voice', label: 'Yakınlık sesi', tags: ['proximity', 'voice'] },
+  { id: 'horror', label: 'Korku', tags: ['horror'] },
+  { id: 'shooter', label: 'Nişancı', tags: ['shooter', 'extraction'] },
+  { id: 'social', label: 'Parti', tags: ['social', 'funny', 'casual'] },
+];
 
 const createUniqueId = (prefix: string, seed?: number | string): string => {
   const time = Date.now();
@@ -106,186 +46,149 @@ const createUniqueId = (prefix: string, seed?: number | string): string => {
   return seed ? `${prefix}-${seed}-${time}` : `${prefix}-${time}-${rand}`;
 };
 
+const isAddedByUser = (id: string): boolean => /^(custom|imported|steam)-/.test(id);
+
+type AnyGame = CompetitorGame | MarketDiscoveryGame;
+
+/** Günü belli olmayan oyun, bildirilen dönemin sonuna sıralanır. */
+const releaseKey = (game: AnyGame): string => {
+  if (game.releaseDate) return game.releaseDate;
+  const [year, quarter] = (game.releaseWindow || '9999').split('-Q');
+  return `${year}-${quarter ? String(Number(quarter) * 3).padStart(2, '0') : '12'}-99`;
+};
+
+const byRelease = (a: AnyGame, b: AnyGame): number => releaseKey(a).localeCompare(releaseKey(b));
+
+interface GameRowProps {
+  title: string;
+  developer: string;
+  description?: string;
+  link: string;
+  image?: string;
+  when: string;
+  note?: string;
+  isWarning?: boolean;
+  children?: React.ReactNode;
+}
+
+const GameRow: React.FC<GameRowProps> = ({
+  title, developer, description, link, image, when, note, isWarning, children,
+}) => (
+  <li className="game-row">
+    <div className="game-when">{when}</div>
+    <div className="game-art">
+      {image && (
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      )}
+    </div>
+    <div className="game-text">
+      <h3>
+        <a href={link} target="_blank" rel="noreferrer">{title}</a> <span>{developer}</span>
+      </h3>
+      {description && <p>{description}</p>}
+    </div>
+    <div className="game-side">
+      {note && <span className={isWarning ? 'warn' : ''}>{note}</span>}
+      {children}
+    </div>
+  </li>
+);
+
 export const RadarSection: React.FC<RadarSectionProps> = ({
   competitors,
   setCompetitors,
   targetDate,
   setTargetDate,
-  teamName,
   myGameTitle,
-  onSaveTeamAndGame,
   onOpenTeamModal,
 }) => {
-  const [activeRadarTab, setActiveRadarTab] = useState<'my-radar' | 'discovery'>('my-radar');
-
-  // Local editable drafts for Team Name & Game Title
-  const [draftTeamNameOverride, setDraftTeamNameOverride] = useState<string | null>(null);
-  const [draftGameTitleOverride, setDraftGameTitleOverride] = useState<string | null>(null);
-  const [draftDateOverride, setDraftDateOverride] = useState<string | null>(null);
-  const draftTeamName = draftTeamNameOverride ?? teamName;
-  const draftGameTitle = draftGameTitleOverride ?? myGameTitle;
-  const draftDate = draftDateOverride ?? targetDate;
-  const [saveFeedback, setSaveFeedback] = useState(false);
-  const [showHowTo, setShowHowTo] = useState<boolean>(() => {
-    return localStorage.getItem('hide_home_howto') !== 'true';
-  });
-
-  // Search & Filter
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterMode, setFilterMode] = useState<'all' | 'upcoming' | 'risk' | 'safe'>('all');
+  const [today] = useState(localToday);
+  const [view, setView] = useState<'list' | 'find'>('list');
+  const [draftDate, setDraftDate] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // Discovery Section State
-  const [discoveryCategory, setDiscoveryCategory] = useState<
-    'all' | 'upcoming' | 'friendslop' | 'voice' | 'horror' | 'shooter' | 'social'
-  >('upcoming');
-  const [discoverySearch, setDiscoverySearch] = useState('');
-  const [liveSteamResults, setLiveSteamResults] = useState<LiveSteamItem[]>([]);
-  const [isLiveSearching, setIsLiveSearching] = useState(false);
-  const [liveSearchError, setLiveSearchError] = useState<string | null>(null);
-  const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  // Oyun bulma
+  const [genre, setGenre] = useState<Genre>('upcoming');
+  const [query, setQuery] = useState('');
+  const [liveResults, setLiveResults] = useState<LiveSteamItem[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchMessage, setSearchMessage] = useState<string | null>(null);
 
-  const [todayStr] = useState<string>(() => {
-    const d = new Date();
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  });
-
-  // Add Competitor Form State
+  // Elle ekleme formu
   const [newTitle, setNewTitle] = useState('');
-  const [newDev, setNewDev] = useState('');
   const [newDate, setNewDate] = useState('');
   const [newWishlist, setNewWishlist] = useState<WishlistTier>('High (50k-100k)');
   const [newStatus, setNewStatus] = useState<GameReleaseStatus>('upcoming');
-  const [newTags, setNewTags] = useState('Online Co-Op, Proximity Voice');
-  const [newDesc, setNewDesc] = useState('');
   const [newSteamUrl, setNewSteamUrl] = useState('');
+  const [newDesc, setNewDesc] = useState('');
 
-  const handleSaveTeamBar = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanTeam = draftTeamName.trim() || teamName;
-    const cleanGame = draftGameTitle.trim() || myGameTitle;
-    const cleanDate = draftDate || targetDate;
-    await onSaveTeamAndGame({
-      teamName: cleanTeam,
-      gameTitle: cleanGame,
-      targetDate: cleanDate,
-    });
-    setDraftTeamNameOverride(null);
-    setDraftGameTitleOverride(null);
-    setDraftDateOverride(null);
-    setSaveFeedback(true);
-    setTimeout(() => setSaveFeedback(false), 2500);
+  const changeDate = (value: string) => {
+    setDraftDate(value);
+    // Yıl yazılırken oluşan 0002 gibi yarım tarihler kaydedilmez.
+    if (value >= '2020') setTargetDate(value);
   };
 
-  const hasUnsavedTeamChanges =
-    draftTeamName.trim() !== teamName.trim() ||
-    draftGameTitle.trim() !== myGameTitle.trim() ||
-    draftDate !== targetDate;
+  const risky = competitors.filter((c) => getReleaseTiming(c, targetDate).isRisky);
+  const possible = competitors.filter((c) => getReleaseTiming(c, targetDate).mayCollide);
+  const targetSale = saleOn(targetDate);
+  const names = (games: CompetitorGame[]) => games.map((g) => g.title).join(', ');
 
-  const riskyGames = useMemo(
-    () => competitors.filter((c) => getReleaseTiming(c, targetDate).isRisky),
-    [competitors, targetDate]
-  );
-  const possibleRivals = useMemo(
-    () => competitors.filter((c) => getReleaseTiming(c, targetDate).mayCollide),
-    [competitors, targetDate]
-  );
+  let warning: string | null = null;
+  if (risky.length > 0) warning = `Aynı hafta çıkan büyük oyun var: ${names(risky)}.`;
+  else if (targetSale) warning = `Bu tarih ${targetSale.name} dönemine denk geliyor.`;
+  else if (possible.length > 0) warning = `Aynı dönemde çıkabilir, günü henüz belli değil: ${names(possible)}.`;
 
-  const upcomingInRadar = useMemo(
-    () => competitors.filter((c) => isUpcomingGame(c, todayStr)),
-    [competitors, todayStr]
+  const suggestion = useMemo(
+    () => suggestDate(competitors, targetDate, today),
+    [competitors, targetDate, today]
   );
 
-  // Recommender Algorithm
-  const optimalWindow = useMemo(() => {
-    const baseDate = new Date(todayStr > targetDate ? todayStr : targetDate);
-    let bestDate = '';
-    let bestScore = -1;
+  const daysLeft = daysBetween(today, targetDate);
 
-    const allGames = [...competitors, ...marketDiscoveryDatabase];
-    const allKnownDates = allGames.filter((game) => game.releaseDate);
-    const bigUndated = allGames.filter((game) => !game.releaseDate && isBigGame(game));
+  const isPast = (c: CompetitorGame) =>
+    c.releaseDate ? c.releaseDate < today : c.releaseStatus === 'released' || c.releaseStatus === 'early_access';
+  const released = competitors.filter(isPast).sort(byRelease).reverse();
+  const undated = competitors.filter((c) => !isPast(c) && !c.releaseDate).sort(byRelease);
 
-    for (let i = 1; i <= 20; i++) {
-      const candidate = new Date(baseDate);
-      candidate.setDate(candidate.getDate() + i * 7);
-      const day = candidate.getDay();
-      const diff = (5 - day + 7) % 7;
-      candidate.setDate(candidate.getDate() + diff);
+  // Rakipler, büyük indirimler ve kendi oyunumuz tek bir takvimde
+  const calendar = [
+    ...competitors.filter((c) => !isPast(c) && c.releaseDate).map((game) => ({ date: game.releaseDate, order: 2, game })),
+    ...upcomingFestivals(today)
+      .filter((fest) => fest.type === 'Seasonal Sale')
+      .map((sale) => ({ date: sale.startDate, order: 1, sale })),
+    { date: targetDate, order: 0, mine: true },
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
 
-      const candTime = candidate.getTime();
-      const candStr = candidate.toISOString().split('T')[0];
-
-      let penalty = 0;
-      let minDistanceDays = 999;
-
-      for (const item of allKnownDates) {
-        const itemTime = new Date(item.releaseDate).getTime();
-        const dist = Math.abs(Math.round((itemTime - candTime) / (1000 * 60 * 60 * 24)));
-        if (dist < minDistanceDays) {
-          minDistanceDays = dist;
-        }
-        const isBig = isBigGame(item);
-        if (dist <= 7) {
-          penalty += isBig ? 60 : 30;
-        } else if (dist <= 14) {
-          penalty += isBig ? 25 : 10;
-        }
-      }
-
-      // Günü belli olmayan büyük oyunlar, çıkacakları çeyreği biraz daha riskli yapar.
-      if (bigUndated.some((game) => game.releaseWindow === quarterOf(candStr))) penalty += 20;
-
-      const score = Math.max(0, 100 - penalty);
-      if (score > bestScore && minDistanceDays >= 10) {
-        bestScore = score;
-        bestDate = candStr;
-      }
-    }
-
-    if (!bestDate) {
-      bestDate = targetDate;
-    }
-
-    return { bestDate, bestScore };
-  }, [todayStr, targetDate, competitors]);
-
-  const isGameTracked = useCallback(
-    (title: string, appId?: number | string) => {
-      const cleanT = title.trim().toLowerCase();
-      return competitors.some((c) => {
-        if (appId && c.appId && String(c.appId) === String(appId)) return true;
-        return c.title.trim().toLowerCase() === cleanT;
-      });
-    },
-    [competitors]
-  );
-
-  const handleImportToRadar = (game: MarketDiscoveryGame) => {
-    if (isGameTracked(game.title, game.appId)) return;
-
-    const newComp = toCompetitor(game, createUniqueId('imported', game.appId));
-
-    setCompetitors((prev) => [newComp, ...prev]);
-    setJustAddedId(game.id);
-    setTimeout(() => setJustAddedId(null), 2500);
+  const isTracked = (title: string, appId?: number | string) => {
+    const clean = title.trim().toLowerCase();
+    return competitors.some(
+      (c) => (appId && c.appId && String(c.appId) === String(appId)) || c.title.trim().toLowerCase() === clean
+    );
   };
 
-  const handleImportLiveSteamItem = (item: LiveSteamItem) => {
-    if (isGameTracked(item.title, item.appId)) return;
+  const track = (game: MarketDiscoveryGame) => {
+    if (isTracked(game.title, game.appId)) return;
+    setCompetitors((prev) => [toCompetitor(game, createUniqueId('imported', game.appId)), ...prev]);
+  };
 
+  const trackLive = (item: LiveSteamItem) => {
+    if (isTracked(item.title, item.appId)) return;
     const known = marketDiscoveryDatabase.find((game) => game.appId === item.appId);
     const id = createUniqueId('steam', item.appId);
-    const newComp: CompetitorGame = known
+    const added: CompetitorGame = known
       ? toCompetitor(known, id)
       : {
           id,
           appId: item.appId,
           title: item.title,
-          developer: 'Steam Geliştiricisi',
+          developer: '',
           releaseDate: '', // Steam araması tarih vermiyor
           genreTags: ['Steam'],
           steamUrl: item.steamUrl,
@@ -297,859 +200,334 @@ export const RadarSection: React.FC<RadarSectionProps> = ({
           keyMechanics: [],
           pricingEstimate: item.price,
         };
-
-    setCompetitors((prev) => [newComp, ...prev]);
-    setJustAddedId(item.id);
-    setTimeout(() => setJustAddedId(null), 2500);
+    setCompetitors((prev) => [added, ...prev]);
   };
 
-  const handleTriggerLiveSteamSearch = async (termToSearch: string) => {
-    const term = termToSearch.trim();
+  const searchSteam = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const term = query.trim();
     if (!term) return;
-
-    setIsLiveSearching(true);
-    setLiveSearchError(null);
-
+    setIsSearching(true);
+    setSearchMessage(null);
     try {
       const response = await fetch(`/api/steam-search?term=${encodeURIComponent(term)}`);
-      if (!response.ok) {
-        throw new Error(`Steam sunucusu yanıt vermedi (${response.status})`);
-      }
+      if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
-      if (data.items && Array.isArray(data.items)) {
-        setLiveSteamResults(data.items);
-      } else {
-        setLiveSteamResults([]);
-      }
+      const items: LiveSteamItem[] = Array.isArray(data.items) ? data.items : [];
+      setLiveResults(items);
+      if (items.length === 0) setSearchMessage(`Steam'de "${term}" için sonuç çıkmadı.`);
     } catch (err) {
-      console.warn('Steam live search error:', err);
-      setLiveSearchError('Steam canlı aramaya şu an ulaşılamadı, aşağıdaki hazır liste gösteriliyor.');
+      console.warn('Steam araması başarısız:', err);
+      setLiveResults([]);
+      setSearchMessage("Steam'e şu an ulaşılamıyor. Aşağıda hazır liste var.");
     } finally {
-      setIsLiveSearching(false);
+      setIsSearching(false);
     }
   };
 
-  const filteredDiscovery = useMemo(() => {
-    return marketDiscoveryDatabase.filter((game) => {
-      if (discoveryCategory === 'upcoming') {
-        if (!isUpcomingGame(game, todayStr)) return false;
-      } else if (discoveryCategory === 'friendslop') {
-        const isF = game.genreTags.some(
-          (t) => t.toLowerCase().includes('friendslop') || t.toLowerCase().includes('physics')
-        );
-        if (!isF) return false;
-      } else if (discoveryCategory === 'voice') {
-        const isV = game.genreTags.some(
-          (t) => t.toLowerCase().includes('proximity') || t.toLowerCase().includes('voice')
-        );
-        if (!isV) return false;
-      } else if (discoveryCategory === 'horror') {
-        if (!game.genreTags.some((t) => t.toLowerCase().includes('horror'))) return false;
-      } else if (discoveryCategory === 'shooter') {
-        if (
-          !game.genreTags.some(
-            (t) => t.toLowerCase().includes('shooter') || t.toLowerCase().includes('extraction')
-          )
-        ) {
-          return false;
-        }
-      } else if (discoveryCategory === 'social') {
-        if (
-          !game.genreTags.some(
-            (t) =>
-              t.toLowerCase().includes('social') ||
-              t.toLowerCase().includes('funny') ||
-              t.toLowerCase().includes('casual')
-          )
-        ) {
-          return false;
-        }
-      }
+  const found = useMemo(() => {
+    const tags = GENRES.find((g) => g.id === genre)?.tags ?? [];
+    const q = query.trim().toLowerCase();
+    return marketDiscoveryDatabase
+      .filter((game) => {
+        if (genre === 'upcoming' && !isUpcomingGame(game, today)) return false;
+        if (tags.length > 0 && !game.genreTags.some((t) => tags.some((tag) => t.toLowerCase().includes(tag)))) return false;
+        if (!q) return true;
+        return [game.title, game.developer, ...game.genreTags, ...game.mechanics].some((t) => t.toLowerCase().includes(q));
+      })
+      .sort(byRelease);
+  }, [genre, query, today]);
 
-      if (discoverySearch.trim()) {
-        const q = discoverySearch.toLowerCase();
-        return (
-          game.title.toLowerCase().includes(q) ||
-          game.developer.toLowerCase().includes(q) ||
-          game.genreTags.some((t) => t.toLowerCase().includes(q)) ||
-          game.mechanics.some((m) => m.toLowerCase().includes(q))
-        );
-      }
-
-      return true;
-    });
-  }, [discoveryCategory, discoverySearch, todayStr]);
-
-  const handleAdd = (e: React.FormEvent) => {
+  const addByHand = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim()) return;
-
-    const finalSteamUrl =
-      newSteamUrl.trim() ||
-      `https://store.steampowered.com/search/?term=${encodeURIComponent(newTitle.trim())}`;
-    const extractedAppId = getSteamAppId(finalSteamUrl);
-
-    const newGame: CompetitorGame = {
-      id: createUniqueId('custom'),
-      appId: extractedAppId ? parseInt(extractedAppId, 10) : undefined,
-      title: newTitle.trim(),
-      developer: newDev.trim() || 'Bağımsız Geliştirici',
-      releaseDate: newDate,
-      wishlistTier: newWishlist,
-      collisionRisk: 'Medium',
-      releaseStatus: newStatus,
-      wishlistEstimate: 'Takip Aşamasında',
-      genreTags: newTags
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean),
-      keyMechanics: ['Co-Op'],
-      description: newDesc.trim() || 'Listeye eklenen rakip oyun.',
-      steamUrl: finalSteamUrl,
-      headerImage: extractedAppId
-        ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${extractedAppId}/header.jpg`
-        : undefined,
-    };
-
-    setCompetitors((prev) => [newGame, ...prev]);
+    const title = newTitle.trim();
+    if (!title) return;
+    const steamUrl = newSteamUrl.trim() || `https://store.steampowered.com/search/?term=${encodeURIComponent(title)}`;
+    const appId = getSteamAppId(steamUrl);
+    setCompetitors((prev) => [
+      {
+        id: createUniqueId('custom'),
+        appId: appId ? parseInt(appId, 10) : undefined,
+        title,
+        developer: '',
+        releaseDate: newDate,
+        wishlistTier: newWishlist,
+        collisionRisk: 'Medium',
+        releaseStatus: newStatus,
+        wishlistEstimate: 'Bilinmiyor',
+        genreTags: [],
+        keyMechanics: [],
+        description: newDesc.trim(),
+        steamUrl,
+        headerImage: appId
+          ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
+          : undefined,
+      },
+      ...prev,
+    ]);
     setNewTitle('');
-    setNewDev('');
+    setNewDate('');
     setNewDesc('');
     setNewSteamUrl('');
     setShowAddModal(false);
+    setView('list');
   };
 
-  const handleDelete = (id: string) => {
-    setCompetitors((prev) => prev.filter((c) => c.id !== id));
+  const renderTracked = (game: CompetitorGame) => {
+    const { diffDays, isRisky, mayCollide, tone } = getReleaseTiming(game, targetDate);
+    let note: string | undefined;
+    if (!isPast(game) && diffDays !== null) {
+      note = diffDays === 0 ? 'Sizinle aynı gün' : `sizden ${Math.abs(diffDays)} gün ${diffDays > 0 ? 'sonra' : 'önce'}`;
+    } else if (mayCollide) {
+      note = 'aynı dönemde';
+    }
+    return (
+      <GameRow
+        key={game.id}
+        title={game.title}
+        developer={game.developer}
+        description={game.description}
+        link={getSteamLink(game)}
+        image={
+          game.headerImage ||
+          (game.appId
+            ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${game.appId}/header.jpg`
+            : undefined)
+        }
+        when={game.releaseDate ? formatDay(game.releaseDate) : formatRelease(game)}
+        note={note}
+        isWarning={isRisky || tone === 'medium'}
+      >
+        {isAddedByUser(game.id) && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => setCompetitors((prev) => prev.filter((c) => c.id !== game.id))}
+          >
+            Çıkar
+          </button>
+        )}
+      </GameRow>
+    );
   };
 
-  const filtered = competitors.filter((comp) => {
-    const { isRisky } = getReleaseTiming(comp, targetDate);
-
-    if (filterMode === 'upcoming') {
-      if (!isUpcomingGame(comp, todayStr)) return false;
-    }
-    if (filterMode === 'risk' && !isRisky) return false;
-    if (filterMode === 'safe' && isRisky) return false;
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        comp.title.toLowerCase().includes(q) ||
-        comp.developer.toLowerCase().includes(q) ||
-        comp.genreTags.some((t) => t.toLowerCase().includes(q))
-      );
-    }
-    return true;
-  });
-
-  const toggleHowTo = () => {
-    const next = !showHowTo;
-    setShowHowTo(next);
-    if (!next) {
-      localStorage.setItem('hide_home_howto', 'true');
-    } else {
-      localStorage.removeItem('hide_home_howto');
-    }
-  };
+  const trackButton = (tracked: boolean, onClick: () => void) =>
+    tracked ? (
+      <span>Listenizde</span>
+    ) : (
+      <button type="button" className="btn track-btn" onClick={onClick}>
+        Takibe al
+      </button>
+    );
 
   return (
-    <div className="tab-pane">
-      {/* 1. Plain-Language Onboarding Guide */}
-      <div className="howto-card">
-        <div className="howto-header">
-          <div className="howto-title-wrap">
-            <HelpCircle size={16} className="muted-accent-ico" />
-            <span>Bu panel nasıl kullanılır?</span>
-          </div>
-          <button type="button" className="link-quiet-btn" onClick={toggleHowTo}>
-            {showHowTo ? 'Gizle' : 'Göster'}
+    <>
+      <section className="release">
+        <div className="release-title">
+          <h1>{myGameTitle}</h1>
+          <button type="button" className="link" onClick={onOpenTeamModal}>
+            Adını değiştir
           </button>
         </div>
-
-        {showHowTo && (
-          <div className="howto-steps-grid">
-            <div className="howto-step">
-              <span className="step-num">1</span>
-              <div>
-                <strong>Ekibini ve Oyununu Kaydet</strong>
-                <p>Aşağıdaki kutudan ekip adını, oyunun adını ve hedef çıkış tarihini girip kaydedin. Başka ekipler oluşturmak için sağdaki Ekip Değiştir butonunu kullanın.</p>
-              </div>
-            </div>
-            <div className="howto-step">
-              <span className="step-num">2</span>
-              <div>
-                <strong>Çıkış Tarihini Kontrol Et</strong>
-                <p>Aynı hafta çıkan büyük benzer oyunlar varsa sistem uyarı verir. İsterseniz önerilen sakin tarihi tek tıkla seçebilirsiniz.</p>
-              </div>
-            </div>
-            <div className="howto-step">
-              <span className="step-num">3</span>
-              <div>
-                <strong>Listeyi & Tanıtımı Takip Et</strong>
-                <p>Üst menüden Yapılacaklar listesini işaretleyin, Tanıtım & Mesajlar kısmından hazır paylaşım metinlerini kopyalayın.</p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 2. Team & Game Configuration Card */}
-      <form onSubmit={handleSaveTeamBar} className="team-workspace-card">
-        <div className="workspace-fields-row">
-          <div className="workspace-field">
-            <label htmlFor="team-name-input">
-              <Users size={13} /> Ekip Adı
-            </label>
-            <input
-              id="team-name-input"
-              type="text"
-              value={draftTeamName}
-              onChange={(e) => setDraftTeamNameOverride(e.target.value)}
-              placeholder="Örn: Kaos Ekibi"
-              className="clean-input"
-            />
-          </div>
-
-          <div className="workspace-field">
-            <label htmlFor="game-title-input">
-              <Gamepad2 size={13} /> Ekibin Oyunu
-            </label>
-            <input
-              id="game-title-input"
-              type="text"
-              value={draftGameTitle}
-              onChange={(e) => setDraftGameTitleOverride(e.target.value)}
-              placeholder="Örn: RPS Shoot"
-              className="clean-input"
-            />
-          </div>
-
-          <div className="workspace-field date-field">
-            <label htmlFor="target-date-input">
-              <Calendar size={13} /> Hedef Çıkış Tarihi
-            </label>
-            <input
-              id="target-date-input"
-              type="date"
-              value={draftDate}
-              onChange={(e) => {
-                setDraftDateOverride(e.target.value);
-                setTargetDate(e.target.value);
-              }}
-              className="clean-input"
-            />
-          </div>
-
-          <div className="workspace-actions">
-            <button
-              type="submit"
-              className={`clean-btn ${hasUnsavedTeamChanges ? 'primary' : 'secondary'}`}
-            >
-              <Save size={14} />
-              <span>{saveFeedback ? 'Kaydedildi' : 'Ekip & Oyunu Kaydet'}</span>
-            </button>
-            <button type="button" className="clean-btn secondary" onClick={onOpenTeamModal}>
-              <Users size={14} />
-              <span>Ekip Değiştir / Oluştur</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Quiet Status Line */}
-        <div className="workspace-status-strip">
-          <div className={`quiet-status-pill ${riskyGames.length > 0 ? 'status-warn' : possibleRivals.length > 0 ? 'status-maybe' : 'status-ok'}`}>
-            {riskyGames.length > 0 ? (
-              <>
-                <AlertTriangle size={14} />
-                <span>
-                  Dikkat: Hedef tarihinize yakın ({riskyGames.length}) rakip oyun çıkıyor.
-                </span>
-              </>
-            ) : possibleRivals.length > 0 ? (
-              <>
-                <AlertTriangle size={14} />
-                <span>
-                  Aynı dönemde çıkabilir, günü henüz belli değil: {possibleRivals.map((c) => c.title).join(', ')}
-                </span>
-              </>
-            ) : (
-              <>
-                <CheckCircle2 size={14} />
-                <span>Seçili çıkış tarihi şu an için sakin görünüyor.</span>
-              </>
-            )}
-          </div>
-
-          <div className="quiet-recommender">
-            <span>
-              Önerilen sakin tarih: <strong>{optimalWindow.bestDate}</strong>
-            </span>
-            {targetDate !== optimalWindow.bestDate && (
-              <button
-                type="button"
-                className="link-quiet-btn"
-                onClick={async () => {
-                  setDraftDateOverride(null);
-                  await onSaveTeamAndGame({
-                    teamName: draftTeamName.trim() || teamName,
-                    gameTitle: draftGameTitle.trim() || myGameTitle,
-                    targetDate: optimalWindow.bestDate,
-                  });
-                }}
-              >
-                Bu tarihi seç
-              </button>
-            )}
-          </div>
-        </div>
-      </form>
-
-      {/* 3. Toolbar: My Tracked Games vs Find on Steam */}
-      <div className="radar-modern-toolbar">
-        <div className="segmented-control">
-          <button
-            type="button"
-            className={`seg-btn ${activeRadarTab === 'my-radar' ? 'active' : ''}`}
-            onClick={() => setActiveRadarTab('my-radar')}
-          >
-            <Gamepad2 size={14} />
-            <span>Takip Listesi ({competitors.length})</span>
-          </button>
-
-          <button
-            type="button"
-            className={`seg-btn ${activeRadarTab === 'discovery' ? 'active' : ''}`}
-            onClick={() => setActiveRadarTab('discovery')}
-          >
-            <Radio size={14} />
-            <span>Steam'den Oyun Bul ({marketDiscoveryDatabase.length})</span>
-          </button>
-        </div>
-
-        <div className="toolbar-search-box">
-          <Search size={15} className="toolbar-search-ico" />
+        <div className="release-date">
+          <label htmlFor="target-date-input">Hedef çıkış</label>
           <input
-            type="text"
-            placeholder={
-              activeRadarTab === 'my-radar'
-                ? 'Takip ettiğiniz oyunlarda ara...'
-                : 'Steam oyunları içinde ara...'
-            }
-            value={activeRadarTab === 'my-radar' ? searchQuery : discoverySearch}
-            onChange={(e) => {
-              if (activeRadarTab === 'my-radar') setSearchQuery(e.target.value);
-              else setDiscoverySearch(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && activeRadarTab === 'discovery') {
-                handleTriggerLiveSteamSearch(discoverySearch);
-              }
-            }}
+            id="target-date-input"
+            type="date"
+            value={draftDate ?? targetDate}
+            onChange={(e) => changeDate(e.target.value)}
+            onBlur={() => setDraftDate(null)}
           />
-          {(activeRadarTab === 'my-radar' ? searchQuery : discoverySearch) && (
+          <span className="mute">
+            {weekday(targetDate)}
+            {daysLeft > 0 && `, ${daysLeft} gün kaldı`}
+          </span>
+        </div>
+        <p className={warning ? 'verdict warn' : 'verdict'} role="status">
+          {warning ?? 'Bu tarihte takip ettiğiniz büyük bir oyun ya da bilinen bir Steam indirimi yok.'}
+        </p>
+        {warning && suggestion && suggestion !== targetDate && (
+          <p className="suggestion">
+            Daha sakin bir tarih: <time dateTime={suggestion}>{formatDay(suggestion)}</time>{' '}
             <button
               type="button"
-              className="toolbar-clear-btn"
+              className="link"
               onClick={() => {
-                if (activeRadarTab === 'my-radar') setSearchQuery('');
-                else setDiscoverySearch('');
+                setDraftDate(null);
+                setTargetDate(suggestion);
               }}
             >
-              ×
+              Bu tarihi seç
             </button>
-          )}
-        </div>
-
-        <div className="toolbar-actions">
-          {activeRadarTab === 'my-radar' ? (
-            <button type="button" className="clean-btn primary" onClick={() => setShowAddModal(true)}>
-              <Plus size={14} />
-              <span>Yeni Rakip Ekle</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="clean-btn secondary"
-              onClick={() => handleTriggerLiveSteamSearch(discoverySearch || 'co-op')}
-              disabled={isLiveSearching}
-            >
-              {isLiveSearching ? (
-                <>
-                  <RefreshCw size={13} className="spin" />
-                  <span>Aranıyor...</span>
-                </>
-              ) : (
-                <>
-                  <Globe size={13} />
-                  <span>Steam'de Ara</span>
-                </>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 4. Filter Chips */}
-      <div className="filter-chips-bar">
-        {activeRadarTab === 'my-radar' ? (
-          <>
-            <button
-              type="button"
-              className={`filter-chip ${filterMode === 'all' ? 'active' : ''}`}
-              onClick={() => setFilterMode('all')}
-            >
-              Tümü ({competitors.length})
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${filterMode === 'upcoming' ? 'active' : ''}`}
-              onClick={() => setFilterMode('upcoming')}
-            >
-              Yakında Çıkacaklar ({upcomingInRadar.length})
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${filterMode === 'risk' ? 'active' : ''}`}
-              onClick={() => setFilterMode('risk')}
-            >
-              Çakışanlar ({riskyGames.length})
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${filterMode === 'safe' ? 'active' : ''}`}
-              onClick={() => setFilterMode('safe')}
-            >
-              Uygun Olanlar ({competitors.length - riskyGames.length})
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'upcoming' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('upcoming')}
-            >
-              Yakında Çıkacaklar
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'all' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('all')}
-            >
-              Tümü ({marketDiscoveryDatabase.length})
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'friendslop' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('friendslop')}
-            >
-              Eşli / Fizik Tabanlı
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'voice' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('voice')}
-            >
-              Sesli Sohbet
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'horror' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('horror')}
-            >
-              Co-Op Korku
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'shooter' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('shooter')}
-            >
-              Eşli Nişancı
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${discoveryCategory === 'social' ? 'active' : ''}`}
-              onClick={() => setDiscoveryCategory('social')}
-            >
-              Sosyal & Parti
-            </button>
-          </>
+          </p>
         )}
+      </section>
+
+      <div className="view-bar">
+        <div className="subtabs">
+          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+            Takip listesi ({competitors.length})
+          </button>
+          <button type="button" aria-pressed={view === 'find'} onClick={() => setView('find')}>
+            Oyun ekle
+          </button>
+        </div>
       </div>
 
-      {/* VIEW A: MY RADAR */}
-      {activeRadarTab === 'my-radar' && (
-        <div className="pro-cards-grid">
-          {filtered.map((comp) => {
-            const { isRisky, label, tone } = getReleaseTiming(comp, targetDate);
-            const headerImg =
-              comp.headerImage ||
-              (comp.appId
-                ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${comp.appId}/header.jpg`
-                : null);
-
-            return (
-              <div key={comp.id} className={`calm-game-card ${isRisky ? 'card-warn' : ''}`}>
-                <div className="calm-card-top">
-                  {headerImg ? (
-                    <img
-                      src={headerImg}
-                      alt={comp.title}
-                      className="calm-card-thumb"
-                      loading="lazy"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                  ) : (
-                    <div className="calm-card-thumb placeholder">
-                      <Gamepad2 size={18} />
-                    </div>
-                  )}
-
-                  <div className="calm-card-heading">
-                    <h3 className="pro-card-title">{comp.title}</h3>
-                    <span className="pro-card-dev">{comp.developer}</span>
-                  </div>
-                </div>
-
-                <div className="calm-card-badges">
-                  <span className="calm-badge neutral">
-                    {statusLabel(comp, todayStr)}
-                  </span>
-                  <span className={`calm-badge ${tone}`}>{label}</span>
-                </div>
-
-                <p className="pro-card-desc">{comp.description}</p>
-
-                <div className="pro-card-footer">
-                  <div className="pro-footer-meta">
-                    <span className="pro-date-text">
-                      <Calendar size={12} />
-                      <span>{formatRelease(comp)}</span>
+      {view === 'list' && (
+        <>
+          <ul className="games">
+            {calendar.map((entry) => {
+              if ('game' in entry) return renderTracked(entry.game);
+              if ('sale' in entry) {
+                return (
+                  <li key={entry.sale.id} className="sale-row">
+                    <span className="game-when">{formatDay(entry.sale.startDate)}</span>
+                    <span>
+                      {entry.sale.name}, son gün {formatDay(entry.sale.endDate)}
                     </span>
-                    {comp.pricingEstimate && (
-                      <span className="pro-price-text">{comp.pricingEstimate}</span>
-                    )}
-                  </div>
-
-                  <div className="pro-footer-actions">
-                    {(comp.id.startsWith('custom-') ||
-                      comp.id.startsWith('imported-') ||
-                      comp.id.startsWith('steam-')) && (
-                      <button
-                        type="button"
-                        className="pro-btn-icon-del"
-                        onClick={() => handleDelete(comp.id)}
-                        title="Listeden Çıkar"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                    <a
-                      href={getSteamLink(comp)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="pro-btn-steam"
-                    >
-                      <span>Steam</span>
-                      <ExternalLink size={11} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-
-          {filtered.length === 0 && (
-            <div className="pro-empty-box">Aramanıza uygun oyun bulunamadı.</div>
-          )}
-        </div>
-      )}
-
-      {/* VIEW B: DISCOVERY */}
-      {activeRadarTab === 'discovery' && (
-        <div className="discovery-container">
-          {liveSteamResults.length > 0 && (
-            <div className="live-results-section">
-              <div className="live-results-header">
-                <Globe size={15} />
-                <h3>Steam Arama Sonuçları ({liveSteamResults.length})</h3>
-                <button
-                  type="button"
-                  className="link-quiet-btn"
-                  onClick={() => setLiveSteamResults([])}
-                >
-                  Kapat
-                </button>
-              </div>
-
-              <div className="pro-cards-grid">
-                {liveSteamResults.map((item) => {
-                  const alreadyAdded = isGameTracked(item.title, item.appId);
-                  const isJustAdded = justAddedId === item.id;
-
-                  return (
-                    <div key={item.id} className="calm-game-card">
-                      <div className="calm-card-top">
-                        <img
-                          src={item.headerImage}
-                          alt={item.title}
-                          className="calm-card-thumb"
-                          loading="lazy"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = item.tinyImage;
-                          }}
-                        />
-                        <div className="calm-card-heading">
-                          <h3 className="pro-card-title">{item.title}</h3>
-                          <span className="pro-card-dev">{item.price}</span>
-                        </div>
-                      </div>
-
-                      <div className="pro-card-footer">
-                        <span className="pro-date-text">App ID: {item.appId}</span>
-                        <div className="pro-footer-actions">
-                          <a
-                            href={item.steamUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="pro-btn-steam"
-                          >
-                            <span>Steam</span>
-                            <ExternalLink size={11} />
-                          </a>
-                          <button
-                            type="button"
-                            className={`pro-btn-import ${alreadyAdded ? 'imported' : ''}`}
-                            onClick={() => handleImportLiveSteamItem(item)}
-                            disabled={alreadyAdded}
-                          >
-                            {alreadyAdded || isJustAdded ? (
-                              <>
-                                <Check size={12} />
-                                <span>Listede</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus size={12} />
-                                <span>Takibe Al</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {liveSearchError && (
-            <div className="live-search-hint-box">
-              <AlertTriangle size={14} />
-              <span>{liveSearchError}</span>
-            </div>
-          )}
-
-          <div className="pro-cards-grid">
-            {filteredDiscovery.map((game) => {
-              const { isRisky, label, tone } = getReleaseTiming(game, targetDate);
-              const alreadyAdded = isGameTracked(game.title, game.appId);
-              const isJustAdded = justAddedId === game.id;
-
+                  </li>
+                );
+              }
               return (
-                <div key={game.id} className={`calm-game-card ${isRisky ? 'card-warn' : ''}`}>
-                  <div className="calm-card-top">
-                    <img
-                      src={game.headerImage}
-                      alt={game.title}
-                      className="calm-card-thumb"
-                      loading="lazy"
-                    />
-                    <div className="calm-card-heading">
-                      <h3 className="pro-card-title">{game.title}</h3>
-                      <span className="pro-card-dev">{game.developer}</span>
-                    </div>
-                  </div>
-
-                  <div className="calm-card-badges">
-                    <span className="calm-badge neutral">
-                      {statusLabel(game, todayStr)}
-                    </span>
-                    <span className={`calm-badge ${tone}`}>{label}</span>
-                  </div>
-
-                  <p className="pro-card-desc">{game.threatAnalysis}</p>
-
-                  <div className="pro-card-footer">
-                    <div className="pro-footer-meta">
-                      <span className="pro-date-text">
-                        <Calendar size={12} />
-                        <span>{formatRelease(game)}</span>
-                      </span>
-                      {game.priceEstimate && <span className="pro-price-text">{game.priceEstimate}</span>}
-                    </div>
-
-                    <div className="pro-footer-actions">
-                      <a
-                        href={game.steamUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="pro-btn-steam"
-                      >
-                        <span>Steam</span>
-                        <ExternalLink size={11} />
-                      </a>
-
-                      <button
-                        type="button"
-                        className={`pro-btn-import ${alreadyAdded ? 'imported' : ''}`}
-                        onClick={() => handleImportToRadar(game)}
-                        disabled={alreadyAdded}
-                      >
-                        {alreadyAdded || isJustAdded ? (
-                          <>
-                            <Check size={12} />
-                            <span>Listede</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus size={12} />
-                            <span>Takibe Al</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <li key="mine" className="my-row">
+                  <span className="game-when">{formatDay(targetDate)}</span>
+                  <strong>{myGameTitle}</strong>
+                </li>
               );
             })}
-
-            {filteredDiscovery.length === 0 && (
-              <div className="pro-empty-box">Arama kriterlerinize uygun oyun bulunamadı.</div>
-            )}
-          </div>
-        </div>
+          </ul>
+          {undated.length > 0 && (
+            <>
+              <h2>Günü belli olmayanlar</h2>
+              <ul className="games">{undated.map(renderTracked)}</ul>
+            </>
+          )}
+          {released.length > 0 && (
+            <>
+              <h2>Çıkmış olanlar</h2>
+              <ul className="games">{released.map(renderTracked)}</ul>
+            </>
+          )}
+        </>
       )}
 
-      {/* Modal: Add Competitor Manually */}
+      {view === 'find' && (
+        <>
+          <form className="find-bar" onSubmit={searchSteam}>
+            <input
+              type="search"
+              aria-label="Oyun ara"
+              placeholder="Oyun adı"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button type="submit" className="btn" disabled={isSearching || !query.trim()}>
+              {isSearching ? 'Aranıyor' : "Steam'de ara"}
+            </button>
+            <select aria-label="Tür" value={genre} onChange={(e) => setGenre(e.target.value as Genre)}>
+              {GENRES.map((g) => (
+                <option key={g.id} value={g.id}>{g.label}</option>
+              ))}
+            </select>
+            <button type="button" className="link" onClick={() => setShowAddModal(true)}>
+              Elle ekle
+            </button>
+          </form>
+
+          {searchMessage && <p className="mute" role="status">{searchMessage}</p>}
+
+          {liveResults.length > 0 && (
+            <>
+              <h2>Steam sonuçları</h2>
+              <ul className="games">
+                {liveResults.map((item) => (
+                  <GameRow
+                    key={item.id}
+                    title={item.title}
+                    developer=""
+                    link={item.steamUrl}
+                    image={item.headerImage}
+                    when={item.price}
+                  >
+                    {trackButton(isTracked(item.title, item.appId), () => trackLive(item))}
+                  </GameRow>
+                ))}
+              </ul>
+              <h2>Hazır liste</h2>
+            </>
+          )}
+
+          <ul className="games">
+            {found.map((game) => (
+              <GameRow
+                key={game.id}
+                title={game.title}
+                developer={game.developer}
+                description={game.threatAnalysis}
+                link={game.steamUrl}
+                image={game.headerImage}
+                when={game.releaseDate ? formatDay(game.releaseDate) : formatRelease(game)}
+              >
+                {trackButton(isTracked(game.title, game.appId), () => track(game))}
+              </GameRow>
+            ))}
+          </ul>
+          {found.length === 0 && <p className="mute">Hazır listede eşleşen oyun yok. Steam'de arayabilir ya da elle ekleyebilirsiniz.</p>}
+        </>
+      )}
+
       {showAddModal && (
-        <div className="simple-modal-backdrop" onClick={() => setShowAddModal(false)}>
-          <div className="simple-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-top">
-              <h3>Yeni Rakip Oyun Ekle</h3>
-              <button type="button" className="modal-close" onClick={() => setShowAddModal(false)}>
-                ×
-              </button>
+        <Modal title="Elle oyun ekle" onClose={() => setShowAddModal(false)}>
+          <form onSubmit={addByHand} className="form">
+            <label>
+              Oyunun adı
+              <input type="text" required autoFocus value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+            </label>
+            <label>
+              Steam bağlantısı (isteğe bağlı)
+              <input
+                type="url"
+                value={newSteamUrl}
+                onChange={(e) => setNewSteamUrl(e.target.value)}
+                placeholder="https://store.steampowered.com/app/..."
+              />
+            </label>
+            <div className="form-row">
+              <label>
+                Çıkış tarihi
+                <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} />
+                <small>Belli değilse boş bırakın.</small>
+              </label>
+              <label>
+                Durum
+                <select value={newStatus} onChange={(e) => setNewStatus(e.target.value as GameReleaseStatus)}>
+                  <option value="upcoming">Çıkacak</option>
+                  <option value="early_access">Erken erişimde</option>
+                  <option value="released">Çıktı</option>
+                </select>
+              </label>
             </div>
-
-            <form onSubmit={handleAdd} className="simple-form">
-              <div className="input-group">
-                <label>Oyunun Adı *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Örn: Deep Ocean Buddies"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group-row">
-                <div className="input-group">
-                  <label>Geliştirici / Stüdyo</label>
-                  <input
-                    type="text"
-                    placeholder="Stüdyo Adı"
-                    value={newDev}
-                    onChange={(e) => setNewDev(e.target.value)}
-                  />
-                </div>
-                <div className="input-group">
-                  <label>Çıkış Tarihi (belli değilse boş bırakın)</label>
-                  <input
-                    type="date"
-                    value={newDate}
-                    onChange={(e) => setNewDate(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="input-group-row">
-                <div className="input-group">
-                  <label>Durum</label>
-                  <select
-                    value={newStatus}
-                    onChange={(e) => setNewStatus(e.target.value as GameReleaseStatus)}
-                  >
-                    <option value="upcoming">Yakında Çıkacak</option>
-                    <option value="early_access">Erken Erişim</option>
-                    <option value="released">Piyasada</option>
-                  </select>
-                </div>
-                <div className="input-group">
-                  <label>Beklenti / Popülerlik</label>
-                  <select
-                    value={newWishlist}
-                    onChange={(e) => setNewWishlist(e.target.value as WishlistTier)}
-                  >
-                    <option value="Very High (100k+)">Çok Yüksek (100k+)</option>
-                    <option value="High (50k-100k)">Yüksek (50k - 100k)</option>
-                    <option value="Moderate (10k-50k)">Orta (10k - 50k)</option>
-                    <option value="Emerging (<10k)">Yeni / Küçük (&lt;10k)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="input-group">
-                <label>Etiketler (Virgülle ayırın)</label>
-                <input
-                  type="text"
-                  value={newTags}
-                  onChange={(e) => setNewTags(e.target.value)}
-                  placeholder="Online Co-Op, Korku"
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Steam Linki (İsteğe Bağlı)</label>
-                <input
-                  type="url"
-                  value={newSteamUrl}
-                  onChange={(e) => setNewSteamUrl(e.target.value)}
-                  placeholder="https://store.steampowered.com/app/..."
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Kısa Not</label>
-                <textarea
-                  rows={2}
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  placeholder="Oyun hakkında kısa bilgi..."
-                />
-              </div>
-
-              <div className="modal-btn-row">
-                <button
-                  type="button"
-                  className="btn-cancel"
-                  onClick={() => setShowAddModal(false)}
-                >
-                  İptal
-                </button>
-                <button type="submit" className="action-btn-primary">
-                  Listeye Ekle
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <label>
+              Ne kadar bekleniyor?
+              <select value={newWishlist} onChange={(e) => setNewWishlist(e.target.value as WishlistTier)}>
+                <option value="Very High (100k+)">Çok (100 binden fazla istek listesi)</option>
+                <option value="High (50k-100k)">Oldukça (50–100 bin)</option>
+                <option value="Moderate (10k-50k)">Orta (10–50 bin)</option>
+                <option value="Emerging (<10k)">Az (10 binden az)</option>
+              </select>
+              <small>Yalnızca ilk iki seviye tarih uyarısı verir.</small>
+            </label>
+            <label>
+              Not (isteğe bağlı)
+              <textarea rows={2} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
+            </label>
+            <div className="form-end">
+              <button type="submit" className="btn main">Listeye ekle</button>
+            </div>
+          </form>
+        </Modal>
       )}
-    </div>
+    </>
   );
 };

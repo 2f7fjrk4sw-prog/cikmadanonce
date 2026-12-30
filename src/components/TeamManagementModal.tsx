@@ -1,21 +1,8 @@
 import React, { useState } from 'react';
-import {
-  Users,
-  UserPlus,
-  Trash2,
-  Check,
-  X,
-  Share2,
-  Copy,
-  CheckCircle2,
-  FolderPlus,
-  Gamepad2,
-  KeyRound,
-  Save,
-  ArrowRightLeft,
-  CloudUpload,
-} from 'lucide-react';
-import type { AppUser, TeamMember, OnlineUserPresence, TeamWorkspace } from '../types';
+import type { AppUser, OnlineUserPresence, TeamMember, TeamWorkspace } from '../types';
+import { formatDay } from '../lib/dates';
+import { CopyButton } from './CopyButton';
+import { Modal } from './Modal';
 
 interface TeamManagementModalProps {
   onClose: () => void;
@@ -38,25 +25,8 @@ interface TeamManagementModalProps {
   onlineUsers?: OnlineUserPresence[];
 }
 
-const PRESET_ROLES = [
-  'Oyun Tasarımcısı & Yapımcı',
-  'Pazarlama & Lansman Lideri',
-  'Geliştirici / Programcı',
-  'Kısa Video & İçerik Üreticisi',
-  'Discord & Topluluk Yöneticisi',
-  'Sanat & Arayüz Tasarımcısı',
-  'Yayıncı & İletişim Sorumlusu',
-];
-
-const AVATAR_COLORS = [
-  '#4f83cc',
-  '#4ea878',
-  '#c6923a',
-  '#8c7ae6',
-  '#c96a8b',
-  '#c95d5d',
-  '#3f9f9a',
-];
+// Renk ekranda kullanılmıyor, ama ekip verisinde zorunlu.
+const DEFAULT_COLOR = '#767676';
 
 export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
   onClose,
@@ -77,54 +47,40 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
   setCurrentMemberId,
   onlineUsers = [],
 }) => {
-  const [modalTab, setModalTab] = useState<'teams' | 'members'>('teams');
+  const [teamNameDraft, setTeamNameDraft] = useState<string | null>(null);
+  const [gameTitleDraft, setGameTitleDraft] = useState<string | null>(null);
+  const teamName = teamNameDraft ?? activeTeam.teamName;
+  const gameTitle = gameTitleDraft ?? activeTeam.gameTitle;
+  const [isSaved, setIsSaved] = useState(false);
 
-  // Edit active team
-  const [editTeamNameOverride, setEditTeamNameOverride] = useState<string | null>(null);
-  const [editGameTitleOverride, setEditGameTitleOverride] = useState<string | null>(null);
-  const [editTargetDateOverride, setEditTargetDateOverride] = useState<string | null>(null);
-  const editTeamName = editTeamNameOverride ?? activeTeam.teamName;
-  const editGameTitle = editGameTitleOverride ?? activeTeam.gameTitle;
-  const editTargetDate = editTargetDateOverride ?? activeTeam.targetDate;
-  const [savedEditBanner, setSavedEditBanner] = useState(false);
-
-  // Create new team form
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newTeamName, setNewTeamName] = useState('');
   const [newGameTitle, setNewGameTitle] = useState('');
   const [newTargetDate, setNewTargetDate] = useState(activeTeam.targetDate);
   const [isCreating, setIsCreating] = useState(false);
 
-  // Join by invite code
   const [joinCode, setJoinCode] = useState('');
-  const [joinFeedback, setJoinFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [joinResult, setJoinResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // Add member state
-  const [showAddMemberForm, setShowAddMemberForm] = useState(false);
+  const [showAddMember, setShowAddMember] = useState(false);
   const [memberName, setMemberName] = useState('');
-  const [memberRole, setMemberRole] = useState(PRESET_ROLES[0]);
-  const [customRole, setCustomRole] = useState('');
-  const [isCustomRole, setIsCustomRole] = useState(false);
-  const [contact, setContact] = useState('');
-  const [selectedColor, setSelectedColor] = useState(AVATAR_COLORS[0]);
-  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [memberRole, setMemberRole] = useState('');
 
-  const handleSaveCurrentTeam = async (e: React.FormEvent) => {
+  const saveTeam = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editTeamName.trim() || !editGameTitle.trim()) return;
+    if (!teamName.trim() || !gameTitle.trim()) return;
     await onUpdateActiveTeam({
-      teamName: editTeamName.trim(),
-      gameTitle: editGameTitle.trim(),
-      targetDate: editTargetDate || activeTeam.targetDate,
+      teamName: teamName.trim(),
+      gameTitle: gameTitle.trim(),
+      targetDate: activeTeam.targetDate,
     });
-    setEditTeamNameOverride(null);
-    setEditGameTitleOverride(null);
-    setEditTargetDateOverride(null);
-    setSavedEditBanner(true);
-    setTimeout(() => setSavedEditBanner(false), 2500);
+    setTeamNameDraft(null);
+    setGameTitleDraft(null);
+    setIsSaved(true);
+    setTimeout(() => setIsSaved(false), 2500);
   };
 
-  const handleCreateSubmit = async (e: React.FormEvent) => {
+  const createTeam = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTeamName.trim() || !newGameTitle.trim()) return;
     setIsCreating(true);
@@ -139,57 +95,51 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
     setShowCreateForm(false);
   };
 
-  const handleJoinSubmit = async (e: React.FormEvent) => {
+  const joinTeam = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!joinCode.trim()) return;
     const res = await onJoinTeamByCode(joinCode.trim());
-    setJoinFeedback({ ok: res.success, msg: res.message });
+    setJoinResult({ ok: res.success, msg: res.message });
     if (res.success) {
       setJoinCode('');
-      setTimeout(() => setJoinFeedback(null), 2500);
+      setTimeout(() => setJoinResult(null), 2500);
     }
   };
 
-  const handleAddMember = (e: React.FormEvent) => {
+  const addMember = (e: React.FormEvent) => {
     e.preventDefault();
     if (!memberName.trim()) return;
-
-    const finalRole = isCustomRole && customRole.trim() ? customRole.trim() : memberRole;
-    const newMember: TeamMember = {
-      id: `member-${Date.now()}`,
-      name: memberName.trim(),
-      role: finalRole,
-      avatarColor: selectedColor,
-      emailOrDiscord: contact.trim() || undefined,
-      joinedAt: new Date().toISOString().split('T')[0],
-    };
-
-    setTeamMembers((prev) => [...prev, newMember]);
+    setTeamMembers((prev) => [
+      ...prev,
+      {
+        id: `member-${Date.now()}`,
+        name: memberName.trim(),
+        role: memberRole.trim(),
+        avatarColor: DEFAULT_COLOR,
+        joinedAt: new Date().toISOString().split('T')[0],
+      },
+    ]);
     setMemberName('');
-    setContact('');
-    setCustomRole('');
-    setIsCustomRole(false);
-    setShowAddMemberForm(false);
+    setMemberRole('');
+    setShowAddMember(false);
   };
 
-  const handleDeleteMember = async (id: string) => {
-    if (teamMembers.length <= 1) {
-      alert('Ekipte en az bir üye kalmalıdır.');
-      return;
-    }
-    const updated = teamMembers.filter((m) => m.id !== id);
+  const selectMember = (id: string) => {
+    setCurrentMemberId(id);
+    localStorage.setItem('current_team_member_id', id);
+  };
+
+  const removeMember = async (id: string) => {
+    const rest = teamMembers.filter((m) => m.id !== id);
     const res = await onRemoveMember(id);
     if (!res.success) {
       alert(res.message);
       return;
     }
-    if (currentMemberId === id && updated.length > 0) {
-      setCurrentMemberId(updated[0].id);
-      localStorage.setItem('current_team_member_id', updated[0].id);
-    }
+    if (currentMemberId === id && rest.length > 0) selectMember(rest[0].id);
   };
 
-  const handleRemoveTeam = async (team: TeamWorkspace) => {
+  const removeTeam = async (team: TeamWorkspace) => {
     const isOwner = team.ownerId === user?.id;
     const question = !team.cloud
       ? `"${team.teamName}" yalnızca bu cihazda kayıtlı. Silinirse geri getirilemez. Silinsin mi?`
@@ -210,467 +160,201 @@ export const TeamManagementModal: React.FC<TeamManagementModalProps> = ({
     return !hasAccount || activeTeam.ownerId === user.id;
   };
 
-  const handleSelectActiveMember = (id: string) => {
-    setCurrentMemberId(id);
-    localStorage.setItem('current_team_member_id', id);
-  };
-
-  const handleCopyInvite = () => {
-    const inviteText = `Oyun Lansman Paneli Ekip Daveti\nEkip: ${activeTeam.teamName}\nOyun: ${activeTeam.gameTitle}\nEkip Kodu: ${activeTeam.inviteCode}\nSite: https://gamenews-teal.vercel.app/`;
-    navigator.clipboard.writeText(inviteText);
-    setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2500);
-  };
+  const inviteText = `${activeTeam.teamName} ekibine katıl\nOyun: ${activeTeam.gameTitle}\nEkip kodu: ${activeTeam.inviteCode}\nhttps://gamenews-teal.vercel.app/`;
 
   return (
-    <div className="clean-modal-backdrop" onClick={onClose}>
-      <div className="clean-modal-card team-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="clean-modal-header">
-          <div className="modal-title-with-ico">
-            <Users size={19} className="primary-ico" />
-            <h3>Ekip, Oyun & Üye Yönetimi</h3>
-          </div>
-          <button className="clean-close-btn" onClick={onClose} aria-label="Kapat">
-            <X size={18} />
-          </button>
+    <Modal title="Ekip" onClose={onClose} className="team-modal">
+      <form onSubmit={saveTeam} className="form">
+        <div className="form-row">
+          <label>
+            Ekip adı
+            <input
+              id="team-name-input"
+              type="text"
+              required
+              value={teamName}
+              onChange={(e) => setTeamNameDraft(e.target.value)}
+            />
+          </label>
+          <label>
+            Oyunun adı
+            <input
+              id="game-title-input"
+              type="text"
+              required
+              value={gameTitle}
+              onChange={(e) => setGameTitleDraft(e.target.value)}
+            />
+          </label>
         </div>
-
-        {/* Simple Modal Tabs */}
-        <div className="modal-tab-bar">
-          <button
-            type="button"
-            className={`modal-tab-btn ${modalTab === 'teams' ? 'active' : ''}`}
-            onClick={() => setModalTab('teams')}
-          >
-            <Gamepad2 size={15} />
-            <span>Ekipler & Oyunları ({teams.length})</span>
+        <div className="form-end">
+          <button type="submit" className="btn main" disabled={isLoadingTeam}>
+            Adları kaydet
           </button>
-          <button
-            type="button"
-            className={`modal-tab-btn ${modalTab === 'members' ? 'active' : ''}`}
-            onClick={() => setModalTab('members')}
-          >
-            <Users size={15} />
-            <span>Bu Ekibin Üyeleri ({teamMembers.length})</span>
-          </button>
+          {isSaved && <span role="status">Kaydedildi</span>}
         </div>
+      </form>
 
-        {/* Body */}
-        <div className="clean-modal-body">
-          {modalTab === 'teams' && (
-            <>
-              {/* Current Team Settings */}
-              <form onSubmit={handleSaveCurrentTeam} className="team-edit-box">
-                <div className="team-box-head">
-                  <div>
-                    <strong>Aktif Ekip & Oyun Bilgileri</strong>
-                    <p>Burada yaptığınız değişiklikler kalıcı olarak bu ekibe kaydedilir.</p>
-                  </div>
-                  <span className="invite-code-tag" title="Arkadaşlarınızı bu kodla ekibe davet edebilirsiniz">
-                    {activeTeam.inviteCode ? `Kod: ${activeTeam.inviteCode}` : 'Yalnızca bu cihazda'}
+      <section>
+        <h3>Üyeler</h3>
+        <ul className="rows">
+          {teamMembers.map((member) => {
+            const isCurrent = member.id === currentMemberId;
+            const isOnline = onlineUsers.some((u) => u.id === member.id);
+            return (
+              <li key={member.id} className="member-row">
+                <div>
+                  <strong>{member.name}</strong>
+                  <span className="mute">
+                    {[isCurrent && 'siz', isOnline && !isCurrent && 'çevrim içi', member.role, member.emailOrDiscord]
+                      .filter(Boolean)
+                      .join(', ')}
                   </span>
                 </div>
-
-                <div className="team-form-grid">
-                  <div className="clean-field">
-                    <label>Ekip Adı</label>
-                    <input
-                      type="text"
-                      required
-                      value={editTeamName}
-                      onChange={(e) => setEditTeamNameOverride(e.target.value)}
-                      placeholder="Örn: Kaos Ekibi"
-                      className="clean-input"
-                    />
-                  </div>
-                  <div className="clean-field">
-                    <label>Ekibin Oyunu</label>
-                    <input
-                      type="text"
-                      required
-                      value={editGameTitle}
-                      onChange={(e) => setEditGameTitleOverride(e.target.value)}
-                      placeholder="Örn: RPS Shoot"
-                      className="clean-input"
-                    />
-                  </div>
-                  <div className="clean-field">
-                    <label>Hedef Çıkış Tarihi</label>
-                    <input
-                      type="date"
-                      value={editTargetDate}
-                      onChange={(e) => setEditTargetDateOverride(e.target.value)}
-                      className="clean-input"
-                    />
-                  </div>
-                </div>
-
-                <div className="team-save-row">
-                  <button type="submit" className="clean-btn primary btn-sm" disabled={isLoadingTeam}>
-                    <Save size={14} />
-                    <span>Ekip & Oyun Bilgilerini Kaydet</span>
-                  </button>
-                  {savedEditBanner && (
-                    <span className="saved-inline-msg">
-                      <Check size={14} /> Kalıcı olarak kaydedildi
-                    </span>
+                <div className="row-actions">
+                  {!user && !isCurrent && (
+                    <button type="button" className="link" onClick={() => selectMember(member.id)}>
+                      Bu benim
+                    </button>
+                  )}
+                  {canRemoveMember(member.id) && (
+                    <button type="button" className="link remove" onClick={() => void removeMember(member.id)}>
+                      Çıkar
+                    </button>
                   )}
                 </div>
-              </form>
+              </li>
+            );
+          })}
+        </ul>
+        {activeTeam.inviteCode ? (
+          <p>
+            Davet kodu: <strong>{activeTeam.inviteCode}</strong>{' '}
+            <CopyButton className="link" text={inviteText} label="Daveti kopyala" />
+            <br />
+            <span className="mute">Kodu bilen herkes ekibe katılabilir.</span>
+          </p>
+        ) : (
+          <p className="mute">Davet kodu, ekip buluta yüklenince oluşur.</p>
+        )}
+        {showAddMember ? (
+          <form onSubmit={addMember} className="form">
+            <div className="form-row">
+              <label>
+                Ad
+                <input type="text" required autoFocus value={memberName} onChange={(e) => setMemberName(e.target.value)} />
+              </label>
+              <label>
+                Görev
+                <input type="text" value={memberRole} onChange={(e) => setMemberRole(e.target.value)} />
+              </label>
+            </div>
+            <div className="form-end">
+              <button type="submit" className="btn">Üyeyi ekle</button>
+              <button type="button" className="link" onClick={() => setShowAddMember(false)}>Vazgeç</button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" className="link" onClick={() => setShowAddMember(true)}>
+            Hesabı olmayan üye ekle
+          </button>
+        )}
+      </section>
 
-              {/* Saved Teams List */}
-              <div className="teams-directory-section">
-                <div className="section-row-between">
-                  <h4>Kayıtlı Ekipler ({teams.length})</h4>
-                  <button
-                    type="button"
-                    className="clean-btn secondary btn-xs"
-                    onClick={() => setShowCreateForm((v) => !v)}
-                  >
-                    <FolderPlus size={14} />
-                    <span>{showCreateForm ? 'Formu Kapat' : 'Yeni Ekip Oluştur'}</span>
-                  </button>
+      <section>
+        <h3>Ekipleriniz</h3>
+        <ul className="rows">
+          {teams.map((team) => {
+            const isActive = team.id === activeTeam.id;
+            return (
+              <li key={team.id} className="team-row">
+                <div>
+                  <strong>{team.teamName}</strong>
+                  <span className="mute">
+                    {[isActive && 'açık', team.gameTitle, formatDay(team.targetDate), !team.cloud && 'yalnızca bu cihazda']
+                      .filter(Boolean)
+                      .join(', ')}
+                  </span>
                 </div>
-
-                {/* Create New Team Form */}
-                {showCreateForm && (
-                  <form onSubmit={handleCreateSubmit} className="team-add-form">
-                    <div className="add-form-header">
-                      <h4>Yeni Ekip & Oyun Oluştur</h4>
-                    </div>
-                    <div className="team-form-grid">
-                      <div className="clean-field">
-                        <label>Yeni Ekip Adı *</label>
-                        <input
-                          type="text"
-                          required
-                          autoFocus
-                          value={newTeamName}
-                          onChange={(e) => setNewTeamName(e.target.value)}
-                          placeholder="Örn: Piksel Tayfa"
-                          className="clean-input"
-                        />
-                      </div>
-                      <div className="clean-field">
-                        <label>Bu Ekibin Oyunu *</label>
-                        <input
-                          type="text"
-                          required
-                          value={newGameTitle}
-                          onChange={(e) => setNewGameTitle(e.target.value)}
-                          placeholder="Örn: Zindan Kaçışı"
-                          className="clean-input"
-                        />
-                      </div>
-                      <div className="clean-field">
-                        <label>Hedef Çıkış Tarihi</label>
-                        <input
-                          type="date"
-                          value={newTargetDate}
-                          onChange={(e) => setNewTargetDate(e.target.value)}
-                          className="clean-input"
-                        />
-                      </div>
-                    </div>
-                    <button type="submit" className="clean-btn primary full-width" disabled={isCreating}>
-                      <FolderPlus size={15} />
-                      <span>{isCreating ? 'Kaydediliyor...' : 'Ekibi Oluştur ve Bu Ekibe Geç'}</span>
+                <div className="row-actions">
+                  {user && !team.cloud && !team.pendingUpload && (
+                    <button type="button" className="link" onClick={() => void onUploadTeam(team.id)}>
+                      Buluta yükle
                     </button>
-                  </form>
-                )}
-
-                <div className="team-members-list">
-                  {teams.map((t) => {
-                    const isActive = t.id === activeTeam.id;
-                    return (
-                      <div key={t.id} className={`team-member-row ${isActive ? 'active-member-row' : ''}`}>
-                        <div className="member-details">
-                          <div className="member-name-row">
-                            <strong>{t.teamName}</strong>
-                            {isActive && (
-                              <span className="badge-active-user">
-                                <CheckCircle2 size={11} /> Şu An Açık
-                              </span>
-                            )}
-                          </div>
-                          <div className="member-meta-row">
-                            <span className="member-role-tag">Oyun: {t.gameTitle}</span>
-                            <span className="member-date">Hedef: {t.targetDate}</span>
-                            <span className="member-date">
-                              {t.cloud ? `Kod: ${t.inviteCode}` : 'Yalnızca bu cihazda'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="member-actions">
-                          {user && !t.cloud && !t.pendingUpload && (
-                            <button
-                              type="button"
-                              className="clean-btn secondary btn-xs"
-                              onClick={() => void onUploadTeam(t.id)}
-                              title="Bu ekibi ekip arkadaşlarınızla paylaşılabilir hale getirir"
-                            >
-                              <CloudUpload size={12} />
-                              <span>Buluta Yükle</span>
-                            </button>
-                          )}
-                          {!isActive && (
-                            <button
-                              type="button"
-                              className="clean-btn secondary btn-xs"
-                              onClick={() => onSwitchTeam(t.id)}
-                            >
-                              <ArrowRightLeft size={12} />
-                              <span>Bu Ekibe Geç</span>
-                            </button>
-                          )}
-                          {teams.length > 1 && (
-                            <button
-                              type="button"
-                              className="clean-btn-icon danger-hover"
-                              onClick={() => void handleRemoveTeam(t)}
-                              title={t.cloud && t.ownerId !== user?.id ? 'Ekipten Ayrıl' : 'Ekibi Sil'}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Join Team by Code */}
-                <form onSubmit={handleJoinSubmit} className="join-code-row">
-                  <KeyRound size={15} className="text-muted-ico" />
-                  <input
-                    type="text"
-                    value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value)}
-                    placeholder="Arkadaşınızın ekip kodu (örn: 7F3A-91BC-04DE)"
-                    className="clean-input"
-                  />
-                  <button type="submit" className="clean-btn secondary btn-sm">
-                    Koda Katıl
-                  </button>
-                </form>
-                {joinFeedback && (
-                  <p className={`join-feedback ${joinFeedback.ok ? 'ok' : 'err'}`}>
-                    {joinFeedback.msg}
-                  </p>
-                )}
-              </div>
-            </>
-          )}
-
-          {modalTab === 'members' && (
-            <>
-              <div className="team-invite-card">
-                <div className="invite-info">
-                  <Share2 size={16} className="invite-ico" />
-                  <div>
-                    <strong>Arkadaşını "{activeTeam.teamName}" Ekibine Davet Et</strong>
-                    <p>
-                      {activeTeam.inviteCode
-                        ? `Ekip adını, oyun adını ve davet kodunu (${activeTeam.inviteCode}) tek tıkla kopyalayın. Kodu bilen herkes ekibe katılabilir.`
-                        : 'Davet kodu, ekip buluta yüklenince oluşur.'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="clean-btn secondary btn-sm"
-                  onClick={handleCopyInvite}
-                  disabled={!activeTeam.inviteCode}
-                >
-                  {copiedInvite ? (
-                    <>
-                      <Check size={14} /> Kopyalandı
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={14} /> Daveti Kopyala
-                    </>
                   )}
-                </button>
-              </div>
-
-              <div className="team-members-list">
-                {teamMembers.map((member) => {
-                  const isCurrent = member.id === currentMemberId;
-                  const initials = member.name
-                    .split(' ')
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join('')
-                    .toUpperCase();
-
-                  return (
-                    <div
-                      key={member.id}
-                      className={`team-member-row ${isCurrent ? 'active-member-row' : ''}`}
-                    >
-                      <div className="member-avatar" style={{ backgroundColor: member.avatarColor }}>
-                        {initials || 'U'}
-                      </div>
-
-                      <div className="member-details">
-                        <div className="member-name-row">
-                          <strong>{member.name}</strong>
-                          {isCurrent && (
-                            <span className="badge-active-user">
-                              <CheckCircle2 size={11} /> Siz
-                            </span>
-                          )}
-                          {onlineUsers.some((u) => u.id === member.id) && (
-                            <span className="badge-online-dot">Çevrim İçi</span>
-                          )}
-                        </div>
-                        <div className="member-meta-row">
-                          <span className="member-role-tag">{member.role}</span>
-                          {member.emailOrDiscord && (
-                            <span className="member-contact">{member.emailOrDiscord}</span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="member-actions">
-                        {!user && !isCurrent && (
-                          <button
-                            type="button"
-                            className="clean-btn secondary btn-xs"
-                            onClick={() => handleSelectActiveMember(member.id)}
-                          >
-                            Profil Seç
-                          </button>
-                        )}
-                        {canRemoveMember(member.id) && (
-                          <button
-                            type="button"
-                            className="clean-btn-icon danger-hover"
-                            onClick={() => void handleDeleteMember(member.id)}
-                            title="Üyeyi Çıkar"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {!showAddMemberForm ? (
-                <button
-                  type="button"
-                  className="clean-btn primary full-width"
-                  onClick={() => setShowAddMemberForm(true)}
-                >
-                  <UserPlus size={16} /> Yeni Ekip Üyesi Ekle
-                </button>
-              ) : (
-                <form onSubmit={handleAddMember} className="team-add-form">
-                  <div className="add-form-header">
-                    <h4>Yeni Üye Ekle</h4>
-                    <button
-                      type="button"
-                      className="clean-btn secondary btn-xs"
-                      onClick={() => setShowAddMemberForm(false)}
-                    >
-                      Vazgeç
+                  {!isActive && (
+                    <button type="button" className="link" onClick={() => onSwitchTeam(team.id)}>
+                      Bu ekibe geç
                     </button>
-                  </div>
+                  )}
+                  {teams.length > 1 && (
+                    <button type="button" className="link remove" onClick={() => void removeTeam(team)}>
+                      {team.cloud && team.ownerId !== user?.id ? 'Ayrıl' : 'Sil'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
 
-                  <div className="clean-field">
-                    <label>Ad / Takma Ad *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Örn: Berkay"
-                      value={memberName}
-                      onChange={(e) => setMemberName(e.target.value)}
-                      className="clean-input"
-                    />
-                  </div>
+        {showCreateForm ? (
+          <form onSubmit={createTeam} className="form">
+            <div className="form-row">
+              <label>
+                Yeni ekibin adı
+                <input
+                  id="new-team-name"
+                  type="text"
+                  required
+                  autoFocus
+                  value={newTeamName}
+                  onChange={(e) => setNewTeamName(e.target.value)}
+                />
+              </label>
+              <label>
+                Oyunun adı
+                <input
+                  id="new-game-title"
+                  type="text"
+                  required
+                  value={newGameTitle}
+                  onChange={(e) => setNewGameTitle(e.target.value)}
+                />
+              </label>
+              <label>
+                Hedef çıkış
+                <input type="date" value={newTargetDate} onChange={(e) => setNewTargetDate(e.target.value)} />
+              </label>
+            </div>
+            <div className="form-end">
+              <button type="submit" className="btn main" disabled={isCreating}>
+                {isCreating ? 'Kaydediliyor' : 'Ekibi oluştur'}
+              </button>
+              <button type="button" className="link" onClick={() => setShowCreateForm(false)}>Vazgeç</button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" className="link" onClick={() => setShowCreateForm(true)}>
+            Yeni ekip
+          </button>
+        )}
 
-                  <div className="clean-field">
-                    <label>Görevi</label>
-                    {!isCustomRole ? (
-                      <select
-                        value={memberRole}
-                        onChange={(e) => {
-                          if (e.target.value === 'CUSTOM') {
-                            setIsCustomRole(true);
-                          } else {
-                            setMemberRole(e.target.value);
-                          }
-                        }}
-                        className="clean-select"
-                      >
-                        {PRESET_ROLES.map((r) => (
-                          <option key={r} value={r}>{r}</option>
-                        ))}
-                        <option value="CUSTOM">+ Özel Rol Yaz...</option>
-                      </select>
-                    ) : (
-                      <div className="custom-role-input-row">
-                        <input
-                          type="text"
-                          placeholder="Özel Rol Adı"
-                          value={customRole}
-                          onChange={(e) => setCustomRole(e.target.value)}
-                          className="clean-input"
-                          autoFocus
-                        />
-                        <button
-                          type="button"
-                          className="clean-btn secondary btn-sm"
-                          onClick={() => setIsCustomRole(false)}
-                        >
-                          Listeden Seç
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="clean-field">
-                    <label>Discord veya E-posta (İsteğe bağlı)</label>
-                    <input
-                      type="text"
-                      placeholder="@kullaniciadi"
-                      value={contact}
-                      onChange={(e) => setContact(e.target.value)}
-                      className="clean-input"
-                    />
-                  </div>
-
-                  <div className="clean-field">
-                    <label>Renk</label>
-                    <div className="color-palette-row">
-                      {AVATAR_COLORS.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          className={`color-dot-btn ${selectedColor === c ? 'active' : ''}`}
-                          style={{ backgroundColor: c }}
-                          onClick={() => setSelectedColor(c)}
-                        >
-                          {selectedColor === c && <Check size={12} className="color-check-ico" />}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button type="submit" className="clean-btn primary full-width">
-                    <UserPlus size={16} /> Üyeyi Kaydet
-                  </button>
-                </form>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+        <form onSubmit={joinTeam} className="join-form">
+          <label htmlFor="join-code-input">Davet koduyla katılın</label>
+          <div>
+            <input
+              id="join-code-input"
+              type="text"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value)}
+              placeholder="7F3A-91BC-04DE"
+            />
+            <button type="submit" className="btn">Katıl</button>
+          </div>
+        </form>
+        {joinResult && <p className={joinResult.ok ? '' : 'warn'} role="status">{joinResult.msg}</p>}
+      </section>
+    </Modal>
   );
 };

@@ -1,6 +1,6 @@
 import type { TeamDoc, TeamMember, TeamWorkspace } from '../types';
 import { initialCompetitors, refreshCompetitors } from '../data/competitors';
-import { initialChecklist } from '../data/launchChecklist';
+import { initialChecklist, refreshChecklist } from '../data/launchChecklist';
 import { initialTeamMembers } from '../data/teamMembers';
 
 // Yerel kayıt katmanı. Panel her zaman önce buraya yazar, bulut sonra gelir.
@@ -46,7 +46,7 @@ export const normalizeDoc = (value: Partial<TeamDoc> | null | undefined, fallbac
   myGameTitle: text(value?.myGameTitle, fallback.myGameTitle, 160),
   targetDate: isDate(value?.targetDate) ? value.targetDate : fallback.targetDate,
   competitors: refreshCompetitors(list(value?.competitors, fallback.competitors)),
-  checklist: list(value?.checklist, fallback.checklist),
+  checklist: refreshChecklist(list(value?.checklist, fallback.checklist)),
   teamMembers: list<TeamMember & { passcode?: string }>(value?.teamMembers, fallback.teamMembers).map(
     ({ passcode: _passcode, ...member }) => member
   ),

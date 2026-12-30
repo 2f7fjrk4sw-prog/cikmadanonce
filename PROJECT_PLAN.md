@@ -23,7 +23,7 @@ Bu platform, oyun geliştirici ekiplere tek bir gösterge panelinden (dashboard)
 | Katman | Teknoloji | Açıklama |
 | :--- | :--- | :--- |
 | **Ön Yüz (Frontend)** | **React 19 + TypeScript + Vite** | Hızlı, modern ve bileşen tabanlı SPA |
-| **Tasarım / UI** | **Minimalist Dark Theme (Inter Font)** | Sade, yüksek okunurluklu, göz yormayan modern karanlık tema |
+| **Tasarım / UI** | **Düz listeler (Archivo), açık ve koyu tema** | İkon, rozet ve kart yok; kırmızı yalnızca uyarıda |
 | **İkonlar** | **Lucide Icons** | Temiz, vektörel arayüz simgeleri |
 | **Veri Katmanı** | **Curated Datasets + LocalStorage** | Rakip oyunlar, pazarlama kanalları, pitch şablonları, sosyal medya formatları ve kontrol listesi |
 

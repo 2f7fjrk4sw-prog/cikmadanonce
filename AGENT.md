@@ -23,22 +23,23 @@
 ## 🏗 Teknik Mimari ve Dosya Yapısı
 
 * **Framework:** React 19 (TypeScript) + Vite
-* **İkonlar:** `lucide-react`
-* **Stil:** Sade, modern ve göz yormayan minimalist koyu tema (`#0D1117`, kartlar `#161B22`, kenarlıklar `#30363D`, Inter Font)
+* **Stil:** Düz listeler, tek yazı tipi (Archivo), nötr tonlar. Cihazın açık/koyu ayarına uyar. Renkler `src/index.css`, düzen `src/App.css` içindedir.
 
 ```text
 oyun-haberleri/
 ├── src/
 │   ├── components/
 │   │   ├── AuthGate.tsx           # Giriş, kayıt ve hesapsız devam ekranı
-│   │   ├── Navbar.tsx             # Temiz üst menü, sekmeler, şifre değiştirme ve çıkış butonları
-│   │   ├── RadarSection.tsx       # Sade rakip radarı, çakışma uyarısı, hızlı filtreler, yeni rakip ekleme
-│   │   ├── SocialMediaSection.tsx # TikTok & Instagram duyuru, kanca (hook), senaryo ve açıklama stüdyosu
-│   │   ├── MarketingSection.tsx   # Platform bazlı sade pazarlama kartları (Reddit, Discord, vb.)
-│   │   ├── PitchStudioSection.tsx # Hızlı değişkenli pitch & e-posta kopyalayıcı (4-pack key generator)
+│   │   ├── Navbar.tsx             # Üst menü: ekip, sekmeler, şifre ve çıkış
+│   │   ├── RadarSection.tsx       # Hedef tarih ve tarihe göre sıralı çıkış takvimi, oyun ekleme
+│   │   ├── SocialMediaSection.tsx # Video fikirleri ve paylaşım metinleri
+│   │   ├── MarketingSection.tsx   # Nerede paylaşılır (Reddit, Discord, vb.)
+│   │   ├── PitchStudioSection.tsx # Hazır mesajlar; boş alanlar köşeli parantezle kalır
 │   │   ├── ChecklistSection.tsx   # Lansman kontrol listesi + her madde için açılabilir adım adım nasıl yapılır kılavuzu
-│   │   ├── GuideSection.tsx       # Steam Festival Takvimi + Friendslop Taktik Rehberi (Birleşik)
-│   │   └── ReportExportSection.tsx # PDF / Markdown / JSON yedekleme ve dışa aktarma merkezi
+│   │   ├── GuideSection.tsx       # Steam takvimi ve kısa kurallar
+│   │   ├── ReportExportSection.tsx # Rapor (yazdır, kopyala, indir) ve JSON yedek
+│   │   ├── TeamManagementModal.tsx # Ekip ve oyun adı, üyeler, davet, ekipler
+│   │   └── Modal.tsx, CopyButton.tsx # Ortak pencere ve kopyalama düğmesi
 │   ├── hooks/
 │   │   ├── useAuth.ts             # Açık Supabase oturumu
 │   │   └── useTeamWorkspace.ts    # Ekipler, düzenleme, eşitleme ve çevrim içi listesi
@@ -49,7 +50,11 @@ oyun-haberleri/
 │   │   ├── teamCloud.ts           # Buluttaki ekip işlemleri
 │   │   ├── teamMerge.ts           # İki cihazdaki değişiklikleri birleştirme
 │   │   ├── teamSync.ts            # Sürüm denetimli eşitleme
-│   │   └── releaseTiming.ts       # Çıkış tarihi, dönem ve çakışma hesabı
+│   │   ├── releaseTiming.ts       # Çıkış tarihi, dönem ve çakışma hesabı
+│   │   ├── steamCalendar.ts       # Yaklaşan festivaller, indirim çakışması ve Next Fest uygunluğu
+│   │   ├── suggestDate.ts         # Daha sakin çıkış günü önerisi (perşembe)
+│   │   ├── steamLinks.ts          # Steam mağaza bağlantıları
+│   │   └── dates.ts               # Türkçe tarih yazımı
 │   ├── data/
 │   │   ├── marketDiscoveryGames.ts # Steam verisiyle hazırlanan 35 oyun (tek kaynak)
 │   │   ├── competitors.ts         # Hazır takip listesi ve kayıtlı listelerin yenilenmesi
@@ -82,7 +87,8 @@ oyun-haberleri/
    Şifreler hiçbir zaman `localStorage`'a, ekip verisine ya da belgelere yazılmaz.
 3. **TypeScript Verbatim Module Syntax:** Tip importları daima `import type { ... } from '...'` formatında olmalıdır.
 4. **Temiz Derleme:** Her değişiklikten sonra `npm run build` ve `npm run lint` çalıştırılmalıdır (0 hata, 0 uyarı standardı).
-5. **Anlaşılır & Açıklayıcı Git Commit Standartları (Human-Readable Commits):**
+5. **Sade arayüz (kullanıcı isteği, 30 Aralık 2026):** Yapay zeka şablonu gibi görünen öğeler eklenmez: kutu içinde kutu, her satırda ikon, renkli rozet ve hap düğme, emoji, sayfa başı tanıtım kutusu, Her Kelimesi Büyük başlık. Yeni içerik düz liste olarak yazılır; kırmızı yalnızca gerçek uyarıda kullanılır.
+6. **Anlaşılır & Açıklayıcı Git Commit Standartları (Human-Readable Commits):**
    - GitHub commit mesajları herkesin (ekip arkadaşları, geliştiriciler, dış gözler) ilk bakışta ne yapıldığını hemen kavrayabileceği netlikte yazılmalıdır.
    - Format: `[Tür/Modül]: Net ve Anlaşılır Açıklama` (Örn: `feat(güvenlik): Ekip şifreli giriş ekranı, oturum yönetimi ve şifre değiştirme özelliği eklendi`).
    - Çoklu dosya veya büyük özelliklerde commit gövdesine yapılanların 2-3 maddelik kısa özeti eklenmelidir.
@@ -102,19 +108,24 @@ oyun-haberleri/
   - ✅ Tüm kodlar Git üzerinde commit edilmiş ve üretim derlemesi (`npm run build`) doğrulanmıştır.
 
   - ✅ Faz 10 (28 Aralık 2026, canlıda): Supabase Auth ile giriş, yalnızca üyelere açık ekip verisi, kalıcı ve birleştirilen kayıt. Gerçek Supabase üzerinde denendi.
-  - ✅ Oyun listesi Steam verisiyle yenilendi (28 Aralık 2026): 35 oyun, 10 tanesi hazır takip listesinde.
+  - ✅ Oyun listesi Steam verisiyle yenilendi (28 Aralık 2026): 35 oyun, 10 tanesi hazır takip listesinde. Son yenileme: 29 Aralık 2026.
+  - ✅ Steam takvimi Valve'ın resmi sayfasıyla yenilendi (29 Aralık 2026): Şubat 2027 Next Fest iptal edildi, sıradaki 14-21 Haziran 2027.
+  - ✅ Arayüz sadeleştirildi (30 Aralık 2026): kartlar yerine tek çıkış takvimi, ikon ve rozet yok, açık/koyu tema.
 
 * **Bilinmesi Gerekenler:**
   - `main` dalına gönderilen her şey canlı siteye (https://gamenews-teal.vercel.app/) çıkar.
   - Kesin günü olmayan oyuna tahmini gün yazılmaz; `releaseWindow` (`2027-Q1` ya da `2027`) kullanılır. Çakışma hesabı `src/lib/releaseTiming.ts` içindedir.
   - Hazır oyun listesi değişince kayıtlı ekiplerin listesi kendiliğinden yenilenir (`refreshCompetitors`); elle eklenen oyunlara dokunulmaz.
+  - Steam takvimi yalnızca Valve'ın açıkladığı tarihleri içerir (https://partner.steamgames.com/doc/marketing/upcoming_events). Yeni indirim tarihi eklenince `steamFestivals.ts` içindeki `SALES_KNOWN_UNTIL` de ilerletilmelidir.
+  - Hazır kontrol listesi görevlerinin metni değişince kayıtlı ekiplerde kendiliğinden yenilenir (`refreshChecklist`); işaretler ve elle eklenen görevler korunur.
   - Popülerlik seviyesi Steam takipçi sayısından tahmindir (1 takipçi ≈ 10 istek listesi).
   - Giriş gerçek e-posta kullanmaz; Supabase içinde "Confirm email" kapalı kalmalıdır ve "şifremi unuttum" özelliği yoktur.
   - Ücretsiz Supabase projesi uzun süre kullanılmazsa duraklatılabilir. Site "Buluta ulaşılamıyor" derse önce panelden projeyi yeniden başlatın.
+  - `PlaybookSection.tsx`, `SteamCalendarSection.tsx`, `public/icons.svg` ve `lucide-react` artık sitede kullanılmıyor; silinmeleri kullanıcıya soruldu.
   - Test ve liste yenileme betikleri yalnızca geliştiricinin bilgisayarında, `yerel-araclar/` klasöründedir (kullanımı: `yerel-araclar/OKU.md`).
 
 * **Sonraki Seans İçin Sıradaki Adımlar (Next Tasks):**
   1. **Gerçek telefonda deneme:** Şimdiye kadar yalnızca Chrome içinde telefon genişliğinde denendi.
-  2. **Steam takvimini yenileme:** `steamFestivals.ts` içindeki Cadılar Bayramı ve Sonbahar İndirimi 2026 geçti; sıradaki tarihler Steam üzerinden doğrulanıp eklenmeli.
+  2. **Steam takvimini tamamlama:** Valve, 2027 Sonbahar İndirimi ile Ekim 2027 Next Fest tarihlerini açıklayınca eklenmeli.
   3. **Oyun listesini düzenli yenileme:** Tarihler kendiliğinden güncellenmez.
   4. **İsteğe bağlı:** Unutulan şifre için çözüm; Steam tarihlerini otomatik çekme.

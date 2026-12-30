@@ -2,17 +2,10 @@ import React, { useState, useMemo, useRef } from 'react';
 import type { CompetitorGame, ChecklistItem } from '../types';
 import { initialSocialTemplates } from '../data/socialTemplates';
 import { pitchTemplates } from './../data/pitchTemplates';
-import { steamFestivals } from '../data/steamFestivals';
+import { localToday, upcomingFestivals } from '../lib/steamCalendar';
 import { formatRelease, getReleaseTiming } from '../lib/releaseTiming';
-import { 
-  FileText, 
-  Download, 
-  Printer, 
-  Copy, 
-  Check, 
-  Upload, 
-  Gamepad2
-} from 'lucide-react';
+import { formatDay, formatRange } from '../lib/dates';
+import { CopyButton } from './CopyButton';
 
 interface ReportExportSectionProps {
   teamName?: string;
@@ -24,8 +17,6 @@ interface ReportExportSectionProps {
   setCompetitors: React.Dispatch<React.SetStateAction<CompetitorGame[]>>;
   checklist: ChecklistItem[];
   setChecklist: React.Dispatch<React.SetStateAction<ChecklistItem[]>>;
-  criticalCollisionsCount: number;
-  checklistProgress: number;
 }
 
 export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
@@ -38,9 +29,9 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   setCompetitors,
   checklist,
   setChecklist,
-  criticalCollisionsCount,
-  checklistProgress,
 }) => {
+  const doneCount = checklist.filter((i) => i.isDone).length;
+
   // Report inclusion toggles
   const [includeOverview, setIncludeOverview] = useState(true);
   const [includeRadar, setIncludeRadar] = useState(true);
@@ -51,7 +42,6 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   const [includeFestivals, setIncludeFestivals] = useState(true);
 
   // Status feedback
-  const [copied, setCopied] = useState(false);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
   const [reportDate] = useState(() => new Date().toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' }));
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -60,52 +50,50 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
   const markdownContent = useMemo(() => {
     const lines: string[] = [];
 
-    lines.push(`# 🎮 ${myGameTitle} — Steam Lansman & Pazarlama Raporu`);
-    lines.push(`> **Rapor Oluşturma Tarihi:** ${reportDate} | **Platform:** Steam (PC) | **Hedef Tür:** Friendslop & Online Co-Op`);
+    lines.push(`# ${myGameTitle}: çıkış planı`);
+    lines.push(`Rapor tarihi: ${reportDate}`);
     lines.push(``);
 
     // 1. Overview
     if (includeOverview) {
-      lines.push(`## 📌 1. Lansman Genel Bakış`);
-      if (teamName) lines.push(`- **Ekip Adı:** ${teamName}`);
-      lines.push(`- **Oyun Başlığı:** ${myGameTitle}`);
-      lines.push(`- **Hedeflenen Çıkış Tarihi:** ${targetDate}`);
-      lines.push(`- **Lansman Hazırlık Derecesi:** %${checklistProgress} Tamamlandı`);
-      lines.push(`- **Kritik Çakışma Durumu:** ${criticalCollisionsCount > 0 ? `🚨 ${criticalCollisionsCount} Kritik Çakışma Tespit Edildi!` : `✅ Güvenli Çıkış Penceresi`}`);
+      const risky = competitors.filter((c) => getReleaseTiming(c, targetDate).isRisky);
+      lines.push(`## Genel durum`);
+      if (teamName) lines.push(`- Ekip: ${teamName}`);
+      lines.push(`- Hedef çıkış: ${formatDay(targetDate)}`);
+      lines.push(`- Yapılacaklar: ${checklist.length} görevden ${doneCount} tanesi bitti`);
+      lines.push(`- Aynı hafta çıkan büyük oyunlar: ${risky.length > 0 ? risky.map((c) => c.title).join(', ') : 'yok'}`);
       lines.push(``);
     }
 
     // 2. Competitor Radar
     if (includeRadar) {
-      lines.push(`## 📡 2. Steam Rakip Çıkış Radarı & Çakışma Analizi`);
-      lines.push(`Hedef tarihinize göre Steam pazarındaki benzer oyunların çıkış zamanlaması:`);
+      lines.push(`## Rakip oyunlar`);
       lines.push(``);
-      lines.push(`| Oyun Adı | Geliştirici | Çıkış Tarihi | Gün Farkı | İstek Listesi Seviyesi | Risk Durumu |`);
+      lines.push(`| Oyun | Geliştirici | Çıkış | Fark | İstek listesi | Durum |`);
       lines.push(`| :--- | :--- | :--- | :--- | :--- | :--- |`);
 
       competitors.forEach((c) => {
         const { diffDays: diff, isRisky, mayCollide } = getReleaseTiming(c, targetDate);
-        const diffText = diff === null ? '—' : diff === 0 ? 'Aynı Gün' : diff > 0 ? `+${diff} gün` : `${diff} gün`;
+        const diffText = diff === null ? '—' : diff === 0 ? 'Aynı gün' : diff > 0 ? `+${diff} gün` : `${diff} gün`;
         const risk = isRisky
-          ? '🚨 Kritik Çakışma'
+          ? 'Aynı hafta'
           : mayCollide
-          ? '⚠️ Aynı dönemde çıkabilir'
+          ? 'Aynı dönemde çıkabilir'
           : diff === null
-          ? '❔ Kesin günü yok'
+          ? 'Günü belli değil'
           : Math.abs(diff) <= 14
-          ? '⚠️ Orta Risk'
-          : '🟢 Güvenli';
+          ? 'Yakın'
+          : 'Uzak';
 
-        lines.push(`| **${c.title}** | ${c.developer} | ${formatRelease(c)} | ${diffText} | ${c.wishlistTier} | ${risk} |`);
+        lines.push(`| ${c.title} | ${c.developer} | ${c.releaseDate ? formatDay(c.releaseDate) : formatRelease(c)} | ${diffText} | ${c.wishlistTier} | ${risk} |`);
       });
       lines.push(``);
     }
 
     // 3. Roadmap & Checklist
     if (includeChecklist) {
-      lines.push(`## ✅ 3. Lansman Kontrol Listesi & Yol Haritası`);
-      const completedCount = checklist.filter((i) => i.isDone).length;
-      lines.push(`*Toplam İlerleme: ${completedCount}/${checklist.length} (%${checklistProgress})*`);
+      lines.push(`## Yapılacaklar`);
+      lines.push(`${checklist.length} görevden ${doneCount} tanesi bitti.`);
       lines.push(``);
 
       const phases: ChecklistItem['phase'][] = [
@@ -119,22 +107,21 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
       phases.forEach((phase) => {
         const items = checklist.filter((i) => i.phase === phase);
         if (items.length > 0) {
-          lines.push(`### ⏳ ${phase}`);
+          lines.push(`### ${phase}`);
           items.forEach((item) => {
             const mark = item.isDone ? '[x]' : '[ ]';
-            lines.push(`- ${mark} **${item.task}** (${item.priority})`);
-            lines.push(`  - *Özet:* ${item.description}`);
+            lines.push(`- ${mark} ${item.task}`);
+            if (item.description) lines.push(`  - ${item.description}`);
 
             if (includeChecklistGuides && item.howTo) {
-              lines.push(`  - *Adım Adım Yapılış:*`);
               item.howTo.steps.forEach((st, sIdx) => {
                 lines.push(`    ${sIdx + 1}. ${st}`);
               });
               if (item.howTo.proTip) {
-                lines.push(`    - 💡 **Püf Noktası:** ${item.howTo.proTip}`);
+                lines.push(`    - İpucu: ${item.howTo.proTip}`);
               }
               if (item.howTo.toolsOrLinks) {
-                lines.push(`    - 🛠 **Araç / Platform:** ${item.howTo.toolsOrLinks}`);
+                lines.push(`    - Gerekenler: ${item.howTo.toolsOrLinks}`);
               }
             }
           });
@@ -145,31 +132,30 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
 
     // 4. Social Media
     if (includeSocial) {
-      lines.push(`## 📱 4. Instagram & TikTok Viral Kanca (Hook) Planı`);
-      lines.push(`Friendslop türü için ilk 3 saniyede etkileşim alan kısa video kurguları:`);
+      lines.push(`## Video fikirleri`);
       lines.push(``);
 
       initialSocialTemplates.forEach((tpl) => {
-        lines.push(`### 🎬 ${tpl.title} (${tpl.platform})`);
-        lines.push(`- **Ekrandaki İlk Yazı:** "${tpl.hookText.replace(/\[Oyun Adı\]/g, myGameTitle)}"`);
-        lines.push(`- **Önerilen Ses / Audio:** ${tpl.audioIdea}`);
-        lines.push(`- **Kurgu Senaryosu:**`);
-        tpl.videoScenario.split('\n').forEach((sc) => {
+        lines.push(`### ${tpl.title}`);
+        lines.push(`- Ekrandaki yazı: "${tpl.hookText.replace(/\[Oyun Adı\]/g, myGameTitle)}"`);
+        lines.push(`- Ses: ${tpl.audioIdea}`);
+        lines.push(`- Video:`);
+        tpl.videoScenario.replace(/\[Fiyat\]/g, '6.99').split('\n').forEach((sc) => {
           lines.push(`  ${sc}`);
         });
-        lines.push(`- **Gönderi Açıklaması:**`);
+        lines.push(`- Paylaşım metni:`);
         lines.push(`> ${tpl.captionTemplate.replace(/\[Oyun Adı\]/g, myGameTitle).replace(/\[Fiyat\]/g, '6.99').split('\n').join('\n> ')}`);
-        lines.push(`- **Hashtagler:** ${tpl.hashtags.join(' ')}`);
+        lines.push(`- Etiketler: ${tpl.hashtags.join(' ')}`);
         lines.push(``);
       });
     }
 
     // 5. Pitch Templates
     if (includePitch) {
-      lines.push(`## ✉️ 5. İçerik Üreticisi & Basın İletişim Şablonları`);
+      lines.push(`## Hazır mesajlar`);
       pitchTemplates.slice(0, 3).forEach((tpl) => {
-        lines.push(`### 📨 ${tpl.title}`);
-        lines.push(`**Konu:** ${tpl.subject.replace(/\[Oyununuzun Adı\]/g, myGameTitle).replace(/\[Oyun Adı\]/g, myGameTitle)}`);
+        lines.push(`### ${tpl.title}`);
+        lines.push(`Konu: ${tpl.subject.replace(/\[Oyununuzun Adı\]/g, myGameTitle).replace(/\[Oyun Adı\]/g, myGameTitle)}`);
         lines.push(``);
         lines.push(`\`\`\``);
         lines.push(
@@ -185,17 +171,13 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
 
     // 6. Steam Festivals
     if (includeFestivals) {
-      lines.push(`## 🎪 6. Resmi Steam Festivalleri & İndirim Takvimi`);
-      steamFestivals.forEach((f) => {
-        lines.push(`- **${f.name}** (${f.startDate} - ${f.endDate})`);
-        lines.push(`  - *Tür:* ${f.type} | *Etki:* ${f.impactLevel}`);
-        lines.push(`  - *Geliştirici Tavsiyesi:* ${f.developerAction}`);
+      lines.push(`## Steam takvimi`);
+      upcomingFestivals(localToday()).forEach((f) => {
+        lines.push(`- ${f.name}, ${formatRange(f.startDate, f.endDate)}`);
+        lines.push(`  - ${f.developerAction}`);
       });
       lines.push(``);
     }
-
-    lines.push(`---`);
-    lines.push(`*Bu rapor GameLaunch Radar platformu tarafından otomatik derlenmiştir.*`);
 
     return lines.join('\n');
   }, [
@@ -203,8 +185,7 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
     myGameTitle,
     targetDate,
     reportDate,
-    checklistProgress,
-    criticalCollisionsCount,
+    doneCount,
     competitors,
     checklist,
     includeOverview,
@@ -215,13 +196,6 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
     includePitch,
     includeFestivals,
   ]);
-
-  // Copy to clipboard
-  const handleCopyMarkdown = () => {
-    navigator.clipboard.writeText(markdownContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   // Download Markdown file (.md)
   const handleDownloadMarkdown = () => {
@@ -282,10 +256,10 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
         if (Array.isArray(parsed.checklist)) {
           setChecklist(parsed.checklist);
         }
-        setBackupStatus('✅ Yedek başarıyla geri yüklendi!');
+        setBackupStatus('Yedek geri yüklendi.');
         setTimeout(() => setBackupStatus(null), 3000);
       } catch {
-        setBackupStatus('❌ Geçersiz yedek dosyası!');
+        setBackupStatus('Bu dosya okunamadı. JSON yedeği seçin.');
         setTimeout(() => setBackupStatus(null), 3000);
       }
     };
@@ -293,147 +267,61 @@ export const ReportExportSection: React.FC<ReportExportSectionProps> = ({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const sections: { label: string; value: boolean; set: (value: boolean) => void }[] = [
+    { label: 'Genel durum', value: includeOverview, set: setIncludeOverview },
+    { label: 'Rakip oyunlar', value: includeRadar, set: setIncludeRadar },
+    { label: 'Yapılacaklar', value: includeChecklist, set: setIncludeChecklist },
+    { label: 'Görevlerin adımları', value: includeChecklistGuides, set: setIncludeChecklistGuides },
+    { label: 'Video fikirleri', value: includeSocial, set: setIncludeSocial },
+    { label: 'Hazır mesajlar', value: includePitch, set: setIncludePitch },
+    { label: 'Steam takvimi', value: includeFestivals, set: setIncludeFestivals },
+  ];
+
   return (
-    <div className="tab-pane">
-      {/* 1. Header Banner & Actions */}
-      <div className="clean-config-card no-print">
-        <div className="config-inputs-row" style={{ justifyContent: 'space-between' }}>
-          <div>
-            <h3 style={{ fontSize: '16px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FileText size={18} style={{ color: '#58a6ff' }} />
-              Lansman Raporu & Dışa Aktarma Merkezi
-            </h3>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              Tüm rakip analizlerini, görevleri, TikTok kancalarını ve şablonları tek tıkla PDF, Markdown veya JSON yedeği olarak kaydedin.
-            </p>
-          </div>
-
-          <div className="summary-actions" style={{ gap: '8px', flexWrap: 'wrap' }}>
-            <button className="pill-btn" onClick={handlePrintPDF} title="Tarayıcı yazdırma ekranını açarak PDF olarak kaydetmenizi sağlar">
-              <Printer size={14} /> PDF Olarak Yazdır
+    <>
+      <div className="no-print">
+        <div className="page-head">
+          <h1>Rapor</h1>
+          <div className="head-actions">
+            <CopyButton text={markdownContent} label="Kopyala" />
+            <button type="button" className="btn" onClick={handleDownloadMarkdown}>
+              İndir
             </button>
-            <button className="pill-btn" onClick={handleCopyMarkdown}>
-              {copied ? <Check size={14} style={{ color: '#3fb950' }} /> : <Copy size={14} />}
-              {copied ? 'Kopyalandı!' : 'Markdown Kopyala'}
-            </button>
-            <button className="action-btn-primary" onClick={handleDownloadMarkdown}>
-              <Download size={14} /> .md İndir
+            <button type="button" className="btn main" onClick={handlePrintPDF}>
+              Yazdır / PDF
             </button>
           </div>
         </div>
+        <fieldset className="choices">
+          <legend>Rapora girecekler</legend>
+          {sections.map((section) => (
+            <label key={section.label} className="check">
+              <input type="checkbox" checked={section.value} onChange={(e) => section.set(e.target.checked)} />
+              {section.label}
+            </label>
+          ))}
+        </fieldset>
+      </div>
 
-        {/* Backup & Restore Bar */}
-        <div className="backup-toolbar">
-          <span className="backup-label">💾 Veri Yedekleme:</span>
-          <button className="pill-btn" onClick={handleExportJSON} title="Oyun verilerini JSON olarak bilgisayarınıza indirir">
-            <Download size={13} /> JSON Yedek İndir
+      <pre className="report">{markdownContent}</pre>
+
+      <section className="no-print">
+        <h2>Yedek</h2>
+        <p>
+          Oyununuzu, takip listenizi ve görevlerinizi dosya olarak saklayın. Geri yüklemek, şu anki kayıtların yerine
+          dosyadakileri koyar.
+        </p>
+        <div className="form-end">
+          <button type="button" className="btn" onClick={handleExportJSON}>
+            Yedek indir
           </button>
-          <button className="pill-btn" onClick={() => fileInputRef.current?.click()} title="Daha önce indirilen JSON yedeğini geri yükler">
-            <Upload size={13} /> Yedek Geri Yükle
+          <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+            Yedekten geri yükle
           </button>
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            style={{ display: 'none' }} 
-            accept=".json"
-            onChange={handleImportJSON} 
-          />
-          {backupStatus && <span className="backup-status-text">{backupStatus}</span>}
+          <input type="file" ref={fileInputRef} hidden accept=".json" onChange={handleImportJSON} />
+          {backupStatus && <span role="status">{backupStatus}</span>}
         </div>
-      </div>
-
-      {/* 2. Options Panel (Checkboxes for what to include) */}
-      <div className="report-options-card no-print">
-        <span className="options-title">Rapora Dahil Edilecek Bölümler:</span>
-        <div className="options-grid">
-          <label className="checkbox-option">
-            <input 
-              type="checkbox" 
-              checked={includeOverview} 
-              onChange={(e) => setIncludeOverview(e.target.checked)} 
-            />
-            <span>Genel Bakış & Durum</span>
-          </label>
-
-          <label className="checkbox-option">
-            <input 
-              type="checkbox" 
-              checked={includeRadar} 
-              onChange={(e) => setIncludeRadar(e.target.checked)} 
-            />
-            <span>Rakip Radarı & Çakışma Tablosu</span>
-          </label>
-
-          <label className="checkbox-option">
-            <input 
-              type="checkbox" 
-              checked={includeChecklist} 
-              onChange={(e) => setIncludeChecklist(e.target.checked)} 
-            />
-            <span>Lansman Kontrol Listesi</span>
-          </label>
-
-          <label className="checkbox-option" style={{ paddingLeft: '14px' }}>
-            <input 
-              type="checkbox" 
-              disabled={!includeChecklist}
-              checked={includeChecklistGuides && includeChecklist} 
-              onChange={(e) => setIncludeChecklistGuides(e.target.checked)} 
-            />
-            <span style={{ fontSize: '12px', color: includeChecklist ? 'var(--text-main)' : 'var(--text-muted)' }}>
-              ↳ Görevlerin Adım Adım Yapılış Kılavuzları
-            </span>
-          </label>
-
-          <label className="checkbox-option">
-            <input 
-              type="checkbox" 
-              checked={includeSocial} 
-              onChange={(e) => setIncludeSocial(e.target.checked)} 
-            />
-            <span>Instagram & TikTok Kanca Planı</span>
-          </label>
-
-          <label className="checkbox-option">
-            <input 
-              type="checkbox" 
-              checked={includePitch} 
-              onChange={(e) => setIncludePitch(e.target.checked)} 
-            />
-            <span>Yayıncı & Basın Şablonları</span>
-          </label>
-
-          <label className="checkbox-option">
-            <input 
-              type="checkbox" 
-              checked={includeFestivals} 
-              onChange={(e) => setIncludeFestivals(e.target.checked)} 
-            />
-            <span>Steam Festivalleri Takvimi</span>
-          </label>
-        </div>
-      </div>
-
-      {/* 3. Printable & Preview Report Container */}
-      <div className="print-report-container" id="printable-launch-report">
-        {/* Printable Cover Header */}
-        <div className="report-print-header">
-          <div className="report-print-brand">
-            <Gamepad2 size={24} style={{ color: '#58a6ff' }} />
-            <div>
-              <h2>{myGameTitle} — Steam Lansman & Pazarlama Raporu</h2>
-              <span className="report-meta">
-                Hedef Çıkış: <strong>{targetDate}</strong> | Tür: <strong>Friendslop & Online Co-Op</strong> | Durum: <strong>%{checklistProgress} Hazır</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Markdown Render Area */}
-        <div className="report-markdown-preview">
-          <pre className="markdown-pre">{markdownContent}</pre>
-        </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 };

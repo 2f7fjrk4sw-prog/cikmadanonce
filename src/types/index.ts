@@ -42,7 +42,6 @@ export interface PitchTemplate {
   id: string;
   title: string;
   category: 'Streamer 4-Pack' | 'Press / News' | 'Reddit Launch' | 'TikTok Hook' | 'Discord Community';
-  badge: string;
   subject: string;
   templateBody: string;
   tips: string[];

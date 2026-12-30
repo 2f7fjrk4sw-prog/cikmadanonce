@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Smartphone, Share2, Send } from 'lucide-react';
 import type { MarketingChannel, PitchTemplate } from '../types';
 import { SocialMediaSection } from './SocialMediaSection';
 import { MarketingSection } from './MarketingSection';
@@ -12,65 +11,47 @@ interface PromotionHubSectionProps {
   pitchTemplates: PitchTemplate[];
 }
 
+const VIEWS = [
+  { id: 'social', label: 'Video fikirleri' },
+  { id: 'channels', label: 'Nerede paylaşılır' },
+  { id: 'pitch', label: 'Hazır mesajlar' },
+] as const;
+
 export const PromotionHubSection: React.FC<PromotionHubSectionProps> = ({
   myGameTitle,
   teamName,
   channels,
   pitchTemplates,
 }) => {
-  const [subTab, setSubTab] = useState<'social' | 'channels' | 'pitch'>('social');
+  const [view, setView] = useState<(typeof VIEWS)[number]['id']>('social');
+  const [price, setPrice] = useState('6.99');
 
   return (
-    <div className="tab-pane">
-      {/* Page Introduction */}
-      <div className="page-intro-box">
-        <div>
-          <h2 className="page-intro-title">Tanıtım & Mesajlar</h2>
-          <p className="page-intro-desc">
-            Oyununuzu nerede ve nasıl tanıtacağınızı buradan planlayın: kısa video senaryoları alın, paylaşım topluluklarını görün ve yayıncılara göndereceğiniz hazır metinleri kopyalayın.
-          </p>
+    <>
+      <div className="page-head">
+        <h1>Tanıtım</h1>
+      </div>
+      <div className="view-bar">
+        <div className="subtabs">
+          {VIEWS.map((v) => (
+            <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+              {v.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Simple 3-way sub-tabs */}
-      <div className="guide-sub-tabs">
-        <button
-          type="button"
-          className={`guide-tab-btn ${subTab === 'social' ? 'active' : ''}`}
-          onClick={() => setSubTab('social')}
-        >
-          <Smartphone size={15} />
-          <span>1. Kısa Video Fikirleri (TikTok / Reels)</span>
-        </button>
-
-        <button
-          type="button"
-          className={`guide-tab-btn ${subTab === 'channels' ? 'active' : ''}`}
-          onClick={() => setSubTab('channels')}
-        >
-          <Share2 size={15} />
-          <span>2. Nerede Paylaşılır? (Reddit / Discord)</span>
-        </button>
-
-        <button
-          type="button"
-          className={`guide-tab-btn ${subTab === 'pitch' ? 'active' : ''}`}
-          onClick={() => setSubTab('pitch')}
-        >
-          <Send size={15} />
-          <span>3. Hazır Mesaj & E-Posta Metinleri</span>
-        </button>
-      </div>
-
-      {subTab === 'social' && <SocialMediaSection myGameTitle={myGameTitle} />}
-      {subTab === 'channels' && <MarketingSection channels={channels} />}
-      {subTab === 'pitch' && (
+      {view === 'social' && <SocialMediaSection gameTitle={myGameTitle} price={price} setPrice={setPrice} />}
+      {view === 'channels' && <MarketingSection channels={channels} />}
+      {view === 'pitch' && (
         <PitchStudioSection
           templates={pitchTemplates}
-          myGameTitle={myGameTitle}
+          gameTitle={myGameTitle}
           teamName={teamName}
+          price={price}
+          setPrice={setPrice}
         />
       )}
-    </div>
+    </>
   );
 };

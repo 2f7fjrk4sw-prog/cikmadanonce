@@ -94,8 +94,7 @@ Geliştirme sunucusu varsayılan olarak `http://localhost:5173/` adresinde çal�
 ## 🛠 Teknoloji Yığını
 
 * **Ön Yüz:** React 19 + TypeScript + Vite
-* **İkonlar:** `lucide-react`
-* **Stil:** Minimalist Dark Gaming UI (Inter Font + Zero-bloat CSS)
+* **Stil:** Düz listeler, Archivo yazı tipi, açık ve koyu tema
 * **Veri:** Curated Datasets + Offline LocalStorage
 * **Linter:** `oxlint`
 

@@ -1,381 +1,184 @@
 import React, { useState } from 'react';
 import type { ChecklistItem } from '../types';
-import { 
-  CheckSquare, 
-  Square, 
-  Plus, 
-  RotateCcw, 
-  Trash2, 
-  ChevronDown, 
-  ChevronUp, 
-  Lightbulb, 
-  Wrench, 
-  ListOrdered 
-} from 'lucide-react';
 import { initialChecklist } from '../data/launchChecklist';
+import { Modal } from './Modal';
 
 interface ChecklistSectionProps {
   checklist: ChecklistItem[];
   setChecklist: React.Dispatch<React.SetStateAction<ChecklistItem[]>>;
 }
 
+const PHASES: { id: ChecklistItem['phase']; label: string }[] = [
+  { id: '6 Ay Önce', label: 'Çıkışa 6 ay kala' },
+  { id: '3 Ay Önce', label: 'Çıkışa 3 ay kala' },
+  { id: '1 Ay Önce', label: 'Çıkışa 1 ay kala' },
+  { id: 'Çıkış Haftası', label: 'Çıkış haftası' },
+  { id: 'Çıkış Sonrası', label: 'Çıkıştan sonra' },
+];
+
 export const ChecklistSection: React.FC<ChecklistSectionProps> = ({ checklist, setChecklist }) => {
-  const [filterMode, setFilterMode] = useState<'all' | 'pending' | 'completed'>('all');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [hideDone, setHideDone] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // New task form
-  const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [newTaskDesc, setNewTaskDesc] = useState('');
-  const [newTaskPhase, setNewTaskPhase] = useState<ChecklistItem['phase']>('1 Ay Önce');
-  const [newTaskPriority, setNewTaskPriority] = useState<ChecklistItem['priority']>('Önemli');
-  const [newTaskSteps, setNewTaskSteps] = useState('');
-  const [newTaskProTip, setNewTaskProTip] = useState('');
+  const [newTitle, setNewTitle] = useState('');
+  const [newDesc, setNewDesc] = useState('');
+  const [newPhase, setNewPhase] = useState<ChecklistItem['phase']>('1 Ay Önce');
+  const [newPriority, setNewPriority] = useState<ChecklistItem['priority']>('Önemli');
+  const [newSteps, setNewSteps] = useState('');
 
-  const totalTasks = checklist.length;
-  const completedTasks = checklist.filter((item) => item.isDone).length;
-  const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  const doneCount = checklist.filter((item) => item.isDone).length;
 
-  // Toggle item done
-  const handleToggle = (id: string) => {
-    const updated = checklist.map((item) => {
-      if (item.id === id) {
-        return { ...item, isDone: !item.isDone };
-      }
-      return item;
-    });
-    setChecklist(updated);
-  };
+  const toggle = (id: string) =>
+    setChecklist(checklist.map((item) => (item.id === id ? { ...item, isDone: !item.isDone } : item)));
 
-  // Toggle expand guide
-  const toggleExpand = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setExpandedId((prev) => (prev === id ? null : id));
-  };
-
-  // Add task
-  const handleAddTask = (e: React.FormEvent) => {
+  const addTask = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTaskTitle.trim()) return;
-
-    const stepsArray = newTaskSteps
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const newItem: ChecklistItem = {
-      id: `task-${Date.now()}`,
-      task: newTaskTitle.trim(),
-      description: newTaskDesc.trim() || 'Özel lansman görevi.',
-      phase: newTaskPhase,
-      priority: newTaskPriority,
-      isDone: false,
-      howTo: stepsArray.length > 0 || newTaskProTip ? {
-        steps: stepsArray.length > 0 ? stepsArray : ['Görevi tamamlayın ve kontrol listesinden işaretleyin.'],
-        proTip: newTaskProTip || 'Önemli detayları Discord ve ekibinizle paylaşın.',
-      } : undefined,
-    };
-
-    const updated = [...checklist, newItem];
-    setChecklist(updated);
-
-    setNewTaskTitle('');
-    setNewTaskDesc('');
-    setNewTaskSteps('');
-    setNewTaskProTip('');
+    if (!newTitle.trim()) return;
+    const steps = newSteps.split('\n').map((s) => s.trim()).filter(Boolean);
+    setChecklist([
+      ...checklist,
+      {
+        id: `task-${Date.now()}`,
+        task: newTitle.trim(),
+        description: newDesc.trim(),
+        phase: newPhase,
+        priority: newPriority,
+        isDone: false,
+        howTo: steps.length > 0 ? { steps, proTip: '' } : undefined,
+      },
+    ]);
+    setNewTitle('');
+    setNewDesc('');
+    setNewSteps('');
     setShowAddModal(false);
   };
 
-  const handleDeleteTask = (id: string) => {
-    const updated = checklist.filter((i) => i.id !== id);
-    setChecklist(updated);
-  };
-
-  const handleReset = () => {
-    if (window.confirm('Kontrol listesini varsayılan haline döndürmek istiyor musunuz?')) {
+  const reset = () => {
+    if (window.confirm('İşaretler ve eklediğiniz görevler silinip liste ilk haline dönecek. Devam edilsin mi?')) {
       setChecklist(initialChecklist);
     }
   };
 
-  const phases: ChecklistItem['phase'][] = [
-    '6 Ay Önce',
-    '3 Ay Önce',
-    '1 Ay Önce',
-    'Çıkış Haftası',
-    'Çıkış Sonrası',
-  ];
-
   return (
-    <div className="tab-pane">
-      {/* 1. Progress Overview Bar */}
-      <div className="page-intro-box">
-        <div>
-          <h2 className="page-intro-title">Yapılacaklar Listesi</h2>
-          <p className="page-intro-desc">
-            Oyununuzu Steam'de yayınlayana kadar tamamlamanız gereken adımlar. Kutucukları işaretleyin; bilmediğiniz adımların altında "Nasıl Yapılır?" rehberini açabilirsiniz.
-          </p>
-        </div>
+    <>
+      <div className="page-head">
+        <h1>Yapılacaklar</h1>
+        <button type="button" className="btn" onClick={() => setShowAddModal(true)}>
+          Görev ekle
+        </button>
+      </div>
+      <div className="list-tools">
+        <span>
+          {checklist.length} görevden {doneCount} tanesi bitti
+        </span>
+        <label className="check">
+          <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} />
+          Bitenleri gizle
+        </label>
+        <button type="button" className="link" onClick={reset}>
+          Listeyi sıfırla
+        </button>
       </div>
 
-      <div className="checklist-summary-card">
-        <div className="summary-top">
-          <div>
-            <h3 className="summary-title">Genel Hazırlık Durumu</h3>
-            <span className="summary-subtitle">
-              {totalTasks} adımdan {completedTasks} tanesi tamamlandı (%{progressPercent})
-            </span>
-          </div>
-
-          <div className="summary-actions">
-            <button className="pill-btn" onClick={handleReset} title="Varsayılana Sıfırla">
-              <RotateCcw size={13} /> Sıfırla
-            </button>
-            <button className="action-btn-primary" onClick={() => setShowAddModal(true)}>
-              <Plus size={14} /> Yeni Görev Ekle
-            </button>
-          </div>
-        </div>
-
-        {/* Clean Progress Bar */}
-        <div className="simple-progress-track">
-          <div 
-            className="simple-progress-fill" 
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-
-        {/* Filter Pills */}
-        <div className="simple-filters" style={{ marginTop: '12px' }}>
-          <button 
-            className={`pill-btn ${filterMode === 'all' ? 'active' : ''}`}
-            onClick={() => setFilterMode('all')}
-          >
-            Tüm Görevler ({totalTasks})
-          </button>
-          <button 
-            className={`pill-btn ${filterMode === 'pending' ? 'active' : ''}`}
-            onClick={() => setFilterMode('pending')}
-          >
-            Yapılacaklar ({totalTasks - completedTasks})
-          </button>
-          <button 
-            className={`pill-btn ${filterMode === 'completed' ? 'active' : ''}`}
-            onClick={() => setFilterMode('completed')}
-          >
-            Tamamlananlar ({completedTasks})
-          </button>
-        </div>
-      </div>
-
-      {/* 2. Tasks by Phase */}
-      <div className="checklist-phases-wrap">
-        {phases.map((phase) => {
-          let items = checklist.filter((i) => i.phase === phase);
-          if (filterMode === 'pending') items = items.filter((i) => !i.isDone);
-          if (filterMode === 'completed') items = items.filter((i) => i.isDone);
-
-          if (items.length === 0 && filterMode !== 'all') return null;
-
-          const doneCount = checklist.filter((i) => i.phase === phase && i.isDone).length;
-          const totalCount = checklist.filter((i) => i.phase === phase).length;
-
-          return (
-            <div key={phase} className="clean-phase-group">
-              <div className="phase-title-bar">
-                <h4>{phase}</h4>
-                <span className="phase-badge">{doneCount}/{totalCount} Tamamlandı</span>
-              </div>
-
-              <div className="clean-tasks-list">
-                {items.map((item) => {
-                  const isExpanded = expandedId === item.id;
-
-                  return (
-                    <div 
-                      key={item.id} 
-                      className={`clean-task-row-container ${item.isDone ? 'done' : ''}`}
-                    >
-                      <div 
-                        className="clean-task-row"
-                        onClick={() => handleToggle(item.id)}
-                      >
-                        <button 
-                          type="button" 
-                          className="task-check-icon"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleToggle(item.id);
-                          }}
+      {PHASES.map(({ id: phase, label }) => {
+        const items = checklist.filter((i) => i.phase === phase && !(hideDone && i.isDone));
+        if (items.length === 0) return null;
+        return (
+          <section key={phase} className="phase">
+            <h2>{label}</h2>
+            <ul>
+              {items.map((item) => {
+                const isOpen = openId === item.id;
+                return (
+                  <li key={item.id} className={item.isDone ? 'task done' : 'task'}>
+                    <label className="task-row">
+                      <input type="checkbox" checked={item.isDone} onChange={() => toggle(item.id)} />
+                      <span>
+                        <strong>{item.task}</strong>
+                        {item.priority === 'Kritik' && !item.isDone && <em>Şart</em>}
+                        {item.description && <span className="task-desc">{item.description}</span>}
+                      </span>
+                    </label>
+                    <div className="task-actions">
+                      {item.howTo && (
+                        <button
+                          type="button"
+                          className="link"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenId(isOpen ? null : item.id)}
                         >
-                          {item.isDone ? (
-                            <CheckSquare size={18} className="icon-checked" />
-                          ) : (
-                            <Square size={18} className="icon-unchecked" />
-                          )}
+                          {isOpen ? 'Kapat' : 'Nasıl yapılır?'}
                         </button>
-
-                        <div className="task-body">
-                          <div className="task-title-line">
-                            <span className="task-name">{item.task}</span>
-                            <span className={`priority-tag p-${item.priority.toLowerCase()}`}>
-                              {item.priority}
-                            </span>
-                          </div>
-                          <p className="task-explanation">{item.description}</p>
-                        </div>
-
-                        {/* Guide Toggle Button */}
-                        {item.howTo && (
-                          <button 
-                            className={`guide-expand-btn ${isExpanded ? 'active' : ''}`}
-                            onClick={(e) => toggleExpand(item.id, e)}
-                            title="Nasıl yapılacağına dair adım adım kılavuz"
-                          >
-                            <span>{isExpanded ? 'Rehberi Kapat' : 'Nasıl Yapılır?'}</span>
-                            {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                          </button>
-                        )}
-
-                        {item.id.startsWith('task-') && (
-                          <button 
-                            className="icon-del-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteTask(item.id);
-                            }}
-                            title="Sil"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Expandable Step-by-Step How-To Guide */}
-                      {isExpanded && item.howTo && (
-                        <div className="task-how-to-guide">
-                          <div className="guide-steps-section">
-                            <div className="guide-section-header">
-                              <ListOrdered size={14} className="guide-icon blue" />
-                              <span>Adım Adım Yapılış Kılavuzu:</span>
-                            </div>
-                            <ol className="guide-steps-list">
-                              {item.howTo.steps.map((step, sIdx) => (
-                                <li key={sIdx}>{step}</li>
-                              ))}
-                            </ol>
-                          </div>
-
-                          {item.howTo.proTip && (
-                            <div className="guide-protip-box">
-                              <Lightbulb size={14} className="guide-icon amber" />
-                              <div>
-                                <strong>Püf Noktası:</strong> {item.howTo.proTip}
-                              </div>
-                            </div>
-                          )}
-
-                          {item.howTo.toolsOrLinks && (
-                            <div className="guide-tools-box">
-                              <Wrench size={13} className="guide-icon cyan" />
-                              <span>Gereken Araç / Platform: <strong>{item.howTo.toolsOrLinks}</strong></span>
-                            </div>
-                          )}
-                        </div>
+                      )}
+                      {item.id.startsWith('task-') && (
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => setChecklist(checklist.filter((i) => i.id !== item.id))}
+                        >
+                          Sil
+                        </button>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                    {isOpen && item.howTo && (
+                      <div className="task-help">
+                        <ol>
+                          {item.howTo.steps.map((step) => (
+                            <li key={step}>{step}</li>
+                          ))}
+                        </ol>
+                        {item.howTo.proTip && <p>{item.howTo.proTip}</p>}
+                        {item.howTo.toolsOrLinks && <p className="mute">Gerekenler: {item.howTo.toolsOrLinks}</p>}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
 
-      {/* Modal: Add Task */}
       {showAddModal && (
-        <div className="simple-modal-backdrop" onClick={() => setShowAddModal(false)}>
-          <div className="simple-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-top">
-              <h3>Yeni Lansman Görevi Ekle</h3>
-              <button className="modal-close" onClick={() => setShowAddModal(false)}>×</button>
+        <Modal title="Görev ekle" onClose={() => setShowAddModal(false)}>
+          <form onSubmit={addTask} className="form">
+            <label>
+              Görev
+              <input type="text" required autoFocus value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+            </label>
+            <div className="form-row">
+              <label>
+                Ne zaman?
+                <select value={newPhase} onChange={(e) => setNewPhase(e.target.value as ChecklistItem['phase'])}>
+                  {PHASES.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Önem
+                <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as ChecklistItem['priority'])}>
+                  <option value="Kritik">Şart</option>
+                  <option value="Önemli">Önemli</option>
+                  <option value="Tavsiye">Olsa iyi olur</option>
+                </select>
+              </label>
             </div>
-
-            <form onSubmit={handleAddTask} className="simple-form">
-              <div className="input-group">
-                <label>Görev Başlığı *</label>
-                <input 
-                  type="text" 
-                  required 
-                  placeholder="Örn: 30 Twitch yayıncısına e-posta at"
-                  value={newTaskTitle}
-                  onChange={(e) => setNewTaskTitle(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group-row">
-                <div className="input-group">
-                  <label>Aşama</label>
-                  <select 
-                    value={newTaskPhase}
-                    onChange={(e) => setNewTaskPhase(e.target.value as ChecklistItem['phase'])}
-                  >
-                    {phases.map((p) => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="input-group">
-                  <label>Öncelik</label>
-                  <select 
-                    value={newTaskPriority}
-                    onChange={(e) => setNewTaskPriority(e.target.value as ChecklistItem['priority'])}
-                  >
-                    <option value="Kritik">Kritik</option>
-                    <option value="Önemli">Önemli</option>
-                    <option value="Tavsiye">Tavsiye</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="input-group">
-                <label>Kısa Açıklama</label>
-                <input 
-                  type="text"
-                  placeholder="Bu görevin 1 cümlelik özeti..."
-                  value={newTaskDesc}
-                  onChange={(e) => setNewTaskDesc(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Nasıl Yapılır? (Her satıra bir adım yazın)</label>
-                <textarea 
-                  rows={3}
-                  placeholder={`1. Adım: Yayıncı listesini aç\n2. Adım: Şablonu kopyala\n3. Adım: 4 adet Steam key ekle`}
-                  value={newTaskSteps}
-                  onChange={(e) => setNewTaskSteps(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Püf Noktası (Pro Tip)</label>
-                <input 
-                  type="text"
-                  placeholder="Örn: Asla tek key verme, 4 key gönder."
-                  value={newTaskProTip}
-                  onChange={(e) => setNewTaskProTip(e.target.value)}
-                />
-              </div>
-
-              <div className="modal-btn-row">
-                <button type="button" className="btn-cancel" onClick={() => setShowAddModal(false)}>İptal</button>
-                <button type="submit" className="action-btn-primary">Görevi Kaydet</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <label>
+              Açıklama (isteğe bağlı)
+              <input type="text" value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
+            </label>
+            <label>
+              Adımlar (isteğe bağlı, her satıra bir tane)
+              <textarea rows={3} value={newSteps} onChange={(e) => setNewSteps(e.target.value)} />
+            </label>
+            <div className="form-end">
+              <button type="submit" className="btn main">Ekle</button>
+            </div>
+          </form>
+        </Modal>
       )}
-    </div>
+    </>
   );
 };

@@ -156,12 +156,12 @@ export const marketingChannels: MarketingChannel[] = [
   // STEAM FESTİVALLERİ
   {
     id: 'ch-fest-1',
-    name: 'Steam Next Fest (Şubat, Haziran, Ekim)',
+    name: 'Steam Next Fest (sıradaki: 14-21 Haziran 2027)',
     platform: 'Festival',
     category: 'Resmi Steam Etkinliği',
     url: 'https://partner.steamgames.com',
     audienceSize: 'Milyonlarca Steam Kullanıcısı',
-    bestTiming: 'Festival tarihinden 2-3 ay önce başvuru',
+    bestTiming: 'Haziran 2027 için son başvuru 25 Nisan 2027',
     rulesSummary: 'Her oyun Steam Next Fest e yalnızca 1 KEZ katılabilir! Bu hakkı oyununuz en cilalı (polished) haldeyken kullanın.',
     strategyTip: 'Festival boyunca geliştirici canlı yayını açın (Steam sayfasında yukarıda çıkar). Demo sürümünde 4 kişilik multiplayer çalışmalı!',
     tags: ['Wishlist Boom', 'Official Steam', 'Demo Required'],

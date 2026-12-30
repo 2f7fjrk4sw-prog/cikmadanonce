@@ -1,217 +1,100 @@
 import React, { useState } from 'react';
-import type { SteamFestivalEvent } from '../types';
-import { 
-  Calendar, 
-  Lightbulb, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Volume2, 
-  Users, 
-  DollarSign, 
-  Flame, 
-  TrendingUp 
-} from 'lucide-react';
+import { formatDay, formatRange } from '../lib/dates';
+import { areSalesKnown, localToday, nextFestBefore, saleOn, upcomingFestivals } from '../lib/steamCalendar';
 
 interface GuideSectionProps {
-  festivals: SteamFestivalEvent[];
   targetDate: string;
 }
 
-export const GuideSection: React.FC<GuideSectionProps> = ({ festivals, targetDate }) => {
-  const [subTab, setSubTab] = useState<'steam' | 'tactics'>('steam');
+const RULES: { title: string; text: string }[] = [
+  {
+    title: 'Çıkış günü',
+    text: 'Salı ya da perşembe, Türkiye saatiyle 20:00 civarı. Böylece hafta sonuna hız kazanmış girersiniz.',
+  },
+  {
+    title: 'Fiyat',
+    text: '4,99–7,99 dolar. Kararı grup verir; bu fiyata bir kişi oyunu arkadaşlarına da alabilir. 15 dolar ve üstü grubu ikna etmeyi zorlaştırır.',
+  },
+  {
+    title: 'Çıkış indirimi',
+    text: 'İlk 7–14 gün %10 ya da %15 verin. İstek listesine ekleyenlere bildirim gider.',
+  },
+  {
+    title: 'İlk 10 inceleme',
+    text: '10 inceleme gelene kadar mağaza sayfasında puan görünmez. Çıkış günü Discord’daki oyunculardan dürüst inceleme isteyin.',
+  },
+  {
+    title: 'İlk 48 saat',
+    text: 'Steam’in yeni çıkanlar vitrini ilk satış hızına bakar. Videoları ve yayıncı e-postalarını çıkış gününe toplayın.',
+  },
+  {
+    title: 'Next Fest',
+    text: 'Her oyun bir kez katılabilir. Dört kişiyle sorunsuz oynanan bir demonuz olmadan başvurmayın.',
+  },
+  {
+    title: 'Yayıncılar',
+    text: 'Tek key göndermeyin. Arkadaşlarıyla oynayabilmesi için en az dört key verin.',
+  },
+  {
+    title: 'Oyunun kendisi',
+    text: 'Yakınlık sesi, dost ateşi ve sakar fizik izlenecek anları üretir. Bunları kapatmayın, videolarda da bunları gösterin.',
+  },
+];
 
-  // Check if target date overlaps with any seasonal sale
-  const overlappingSales = festivals.filter((fest) => {
-    if (fest.type !== 'Seasonal Sale') return false;
-    const start = new Date(fest.startDate).getTime();
-    const end = new Date(fest.endDate).getTime();
-    const target = new Date(targetDate).getTime();
-    return target >= start && target <= end;
-  });
+export const GuideSection: React.FC<GuideSectionProps> = ({ targetDate }) => {
+  const [today] = useState(localToday);
+  const sale = saleOn(targetDate);
+  const nextFest = nextFestBefore(targetDate, today);
+  const day = formatDay(targetDate);
 
   return (
-    <div className="tab-pane">
-      <div className="page-intro-box">
-        <div>
-          <h2 className="page-intro-title">Takvim & İpuçları</h2>
-          <p className="page-intro-desc">
-            Seçtiğiniz çıkış tarihinin büyük Steam indirimleriyle çakışıp çakışmadığını görün ve oyun tanıtımı için temel kuralları okuyun.
-          </p>
-        </div>
+    <>
+      <div className="page-head">
+        <h1>Steam takvimi</h1>
       </div>
 
-      {/* Sub-navigation */}
-      <div className="guide-sub-tabs">
-        <button 
-          className={`guide-tab-btn ${subTab === 'steam' ? 'active' : ''}`}
-          onClick={() => setSubTab('steam')}
-        >
-          <Calendar size={16} />
-          <span>Steam Festivalleri & İndirim Takvimi</span>
-        </button>
-
-        <button 
-          className={`guide-tab-btn ${subTab === 'tactics' ? 'active' : ''}`}
-          onClick={() => setSubTab('tactics')}
-        >
-          <Lightbulb size={16} />
-          <span>Friendslop Viral Taktik Rehberi</span>
-        </button>
-      </div>
-
-      {/* VIEW 1: STEAM CALENDAR */}
-      {subTab === 'steam' && (
-        <div className="guide-content-area">
-          {/* Sale Blackout Alert */}
-          {overlappingSales.length > 0 ? (
-            <div className="clean-status-box status-danger">
-              <AlertTriangle size={18} className="status-ico danger" />
-              <div>
-                <strong>🚨 Çıkış Tarihiniz Büyük Steam İndirimine Denk Geliyor!</strong>
-                <p>
-                  {overlappingSales[0].name} ({overlappingSales[0].startDate} — {overlappingSales[0].endDate}) haftasında 
-                  Steam mağazasının tüm vitrini indirimli eski oyunlara ayrılır. Çıkışınızı indirim bittikten sonraki haftaya kaydırın.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="clean-status-box status-success">
-              <CheckCircle2 size={18} className="status-ico success" />
-              <div>
-                <strong>Steam İndirim Kara Deliğinde Değilsiniz</strong>
-                <p>Hedef çıkış tarihiniz ({targetDate}) herhangi bir büyük Steam indirim dönemiyle çakışmıyor.</p>
-              </div>
-            </div>
-          )}
-
-          {/* Steam Timing Rules */}
-          <div className="mini-rules-row">
-            <div className="mini-rule-card">
-              <h4>📅 En İyi Çıkış Günleri</h4>
-              <p>Steam için en ideal çıkış günleri <strong>Salı</strong> ve <strong>Perşembe</strong> öğleden sonradır (TR saatiyle 20:00). Hafta sonuna ivmeyle girersiniz.</p>
-            </div>
-            <div className="mini-rule-card">
-              <h4>💸 %10 Lansman İndirimi</h4>
-              <p>İlk 7-14 gün için %10 veya %15 lansman indirimi tanımlayın. İstek listesindeki (wishlist) tüm oyunculara anında satın alma bildirimi gider.</p>
-            </div>
-            <div className="mini-rule-card">
-              <h4>🎪 Steam Next Fest</h4>
-              <p>Oyun ömründe sadece 1 kez Next Fest'e katılabilir. 4 kişilik çalışan bir demo ile bu festivalden 10k-40k wishlist toplayabilirsiniz.</p>
-            </div>
-          </div>
-
-          {/* Festival Cards List */}
-          <h3 className="section-subheading">Resmi Steam Festivalleri</h3>
-          <div className="clean-cards-grid">
-            {festivals.map((fest) => (
-              <div key={fest.id} className="clean-card">
-                <div className="clean-card-header">
-                  <div>
-                    <span className="platform-tag">{fest.type}</span>
-                    <h3 className="clean-card-title">{fest.name}</h3>
-                  </div>
-                  <span className={`risk-pill ${fest.impactLevel === 'Extreme' ? 'pill-risk' : 'pill-safe'}`}>
-                    Etki: {fest.impactLevel}
-                  </span>
-                </div>
-
-                <div className="channel-info-row">
-                  <span className="info-label"><Clock size={13} /> Tarihler:</span>
-                  <span className="info-value">{fest.startDate} &nbsp;➔&nbsp; {fest.endDate}</span>
-                </div>
-
-                <p className="clean-card-desc">{fest.description}</p>
-
-                <div className="channel-tip-box">
-                  <span className="tip-lead">Geliştirici Aksiyonu:</span>
-                  <p>{fest.developerAction}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      {sale ? (
+        <p className="notice warn">
+          {day}, {sale.name} dönemine denk geliyor ({formatRange(sale.startDate, sale.endDate)}). O günlerde vitrin
+          indirimli oyunlarla doludur. Çıkışı indirimden sonraki haftaya alın.
+        </p>
+      ) : !areSalesKnown(targetDate) ? (
+        <p className="notice warn">
+          Valve, {day} dönemindeki büyük indirimleri henüz açıklamadı. Tarihi kesinleştirmeden önce Steamworks takvimine
+          yeniden bakın.
+        </p>
+      ) : (
+        <p className="notice">{day}, büyük bir Steam indirimiyle çakışmıyor.</p>
+      )}
+      {!nextFest && targetDate >= today && (
+        <p className="notice warn">
+          Çıkışınızdan önce katılabileceğiniz bir Next Fest görünmüyor. Oyun festival bittikten sonra çıkmalı; katılmak
+          istiyorsanız çıkışı festival sonrasına alın.
+        </p>
       )}
 
-      {/* VIEW 2: FRIENDSLOP TACTICS */}
-      {subTab === 'tactics' && (
-        <div className="guide-content-area">
-          <div className="simple-info-bar">
-            <Lightbulb size={18} className="info-icon" />
-            <span>
-              <strong>Friendslop Nedir?</strong> Arkadaş gruplarının ses kanalında birbirine bağırıp kahkaha attığı, 
-              yakınlık sesi (proximity chat) ve komik fizik hataları barındıran kaotik eşli oyun ekolüdür (Lethal Company, Content Warning, Chained Together).
-            </span>
+      <ul className="fests">
+        {upcomingFestivals(today).map((fest) => (
+          <li key={fest.id}>
+            <div className="game-when">{formatRange(fest.startDate, fest.endDate)}</div>
+            <div>
+              <h3>{fest.name}</h3>
+              <p>{fest.description}</p>
+              <p>{fest.developerAction}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Kısa kurallar</h2>
+      <dl className="rules">
+        {RULES.map((rule) => (
+          <div key={rule.title}>
+            <dt>{rule.title}</dt>
+            <dd>{rule.text}</dd>
           </div>
-
-          <div className="tactics-cards-grid">
-            <div className="tactic-card">
-              <div className="tactic-header">
-                <Volume2 size={20} className="tactic-icon" />
-                <h4>1. Yakınlık Sesi (Proximity Chat)</h4>
-              </div>
-              <p>
-                En büyük pazarlama içeriği arkadaşınızın koridordan gelen boğuk çığlığıdır. 
-                Dahili 3D konumsal ses, TikTok ve Twitch için bedava viral klip üretir.
-              </p>
-            </div>
-
-            <div className="tactic-card">
-              <div className="tactic-header">
-                <Flame size={20} className="tactic-icon" />
-                <h4>2. İhanet ve Komik Hatalar</h4>
-              </div>
-              <p>
-                Kapıyı yanlışlıkla arkadaşının yüzüne kapatmak veya onu tuzağa itmek kahkahanın kaynağıdır. 
-                Dost ateşi ve ragdoll fiziklerini açık tutun.
-              </p>
-            </div>
-
-            <div className="tactic-card">
-              <div className="tactic-header">
-                <Users size={20} className="tactic-icon" />
-                <h4>3. 4'lü Yayıncı Paketi Kuralı</h4>
-              </div>
-              <p>
-                Yayıncıya asla 1 key göndermeyin; 4 kişilik ekibiyle oynaması için en az 4 Steam Key verin. 
-                Tek kişi 20 dakika oynar, 4 kişi 4 saat yayın yapar.
-              </p>
-            </div>
-
-            <div className="tactic-card">
-              <div className="tactic-header">
-                <DollarSign size={20} className="tactic-icon" />
-                <h4>4. $4.99 - $7.99 Fiyat Bandı</h4>
-              </div>
-              <p>
-                Kararı tek kişi değil arkadaş grubu verir. $6 olduğunda gruptaki bir kişi diğer 3 arkadaşına oyunu hediye alabilir. 
-                $15 ve üzeri fiyat grup direncine takılır.
-              </p>
-            </div>
-          </div>
-
-          <h3 className="section-subheading" style={{ marginTop: '24px' }}>
-            <TrendingUp size={18} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '6px' }} />
-            Steam Algoritmasının 3 Gizli Eşiği
-          </h3>
-
-          <div className="mini-rules-row">
-            <div className="mini-rule-card">
-              <h4>1. Eşik: İlk 10 İnceleme (Reviews)</h4>
-              <p>Steam'de satın alınmış 10 inceleme gelene kadar oyun "Pozitif" rozeti alamaz. Lansman günü çekirdek kitlenizden ilk 10 dürüst incelemeyi alın.</p>
-            </div>
-            <div className="mini-rule-card">
-              <h4>2. Eşik: İlk 48 Saatlik Hız (Velocity)</h4>
-              <p>Steam vitrinindeki "Popüler Yeni Çıkanlar" sırası ilk 48 saatteki satış ivmesine bakar. Tüm TikTok ve yayıncı e-postalarını çıkış gününe yığın.</p>
-            </div>
-            <div className="mini-rule-card">
-              <h4>3. Eşik: %10-15 Wishlist Dönüşümü</h4>
-              <p>İstek listesindekilerin ortalama %10-15'i ilk hafta oyunu satın alır. İlk hafta 2.000 satış için en az 15.000-20.000 wishlist hedefleyin.</p>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+        ))}
+      </dl>
+    </>
   );
 };
-

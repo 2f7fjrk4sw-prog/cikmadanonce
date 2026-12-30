@@ -5,7 +5,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-1',
     phase: '6 Ay Önce',
-    task: 'Steam Mağaza Sayfasını Aç ve Wishlist Toplamaya Başla',
+    task: 'Steam mağaza sayfasını aç, istek listesi toplamaya başla',
     description: 'En az 5 kaliteli ekran görüntüsü, 1 oynanış fragmanı ve türün en önemli 5 etiketini tanımlayarak sayfayı aç.',
     isDone: false,
     priority: 'Kritik',
@@ -24,7 +24,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-2',
     phase: '6 Ay Önce',
-    task: 'Topluluk Discord Sunucusunu Kur',
+    task: 'Discord sunucusunu kur',
     description: 'Oyunun çekirdek kitlesi için rolleri, oyun duyuru kanalını ve geri bildirim odasını hazırla.',
     isDone: false,
     priority: 'Önemli',
@@ -42,7 +42,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-3',
     phase: '6 Ay Önce',
-    task: 'Kısa TikTok / Shorts Oynanış Klipleri Test Etmeye Başla',
+    task: 'TikTok ve Shorts klipleri denemeye başla',
     description: 'Haftada 2-3 adet komik oynanış ve geliştirici arkası klibi paylaşarak hangi mizahın tuttuğunu test et.',
     isDone: false,
     priority: 'Tavsiye',
@@ -62,15 +62,15 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-4',
     phase: '3 Ay Önce',
-    task: 'Steam Next Fest\'e Başvuru Yap',
+    task: 'Steam Next Fest\'e başvur',
     description: 'Her oyun Steam Next Fest\'e ömrü boyunca 1 kez katılabilir. Başvuru tarihini kaçırma!',
     isDone: false,
     priority: 'Kritik',
     howTo: {
       steps: [
         'Steamworks -> Etkinlikler (Events) sayfasına gidin.',
-        'Sıradaki Steam Next Fest dönemini seçin (Şubat, Haziran veya Ekim edisyonları).',
-        'Katılım şartlarını kontrol edin: Mağaza sayfanız açık olmalı ve festivalden 2-3 hafta önce çalışan bir demo yüklenmiş olmalıdır.',
+        'Sıradaki Steam Next Fest dönemini seçin. Şubat 2027 festivali iptal edildi; sıradaki 14-21 Haziran 2027, son başvuru 25 Nisan 2027.',
+        'Katılım şartlarını kontrol edin: Mağaza sayfanız açık olmalı, oyun festival bitmeden çıkmamalı ve demo incelemeye zamanında gönderilmelidir (Haziran 2027 için 10 Mayıs).',
         'Festival takvimindeki resmi canlı yayın tarih ve saatini planlayın.',
       ],
       proTip: 'Next Fest hakkı her oyun için ömründe SADECE 1 KEZDİR! Oyununuz henüz çok ham ve çökmeler varsa başvuruyu bir sonraki festivale erteleyin.',
@@ -80,7 +80,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-5',
     phase: '3 Ay Önce',
-    task: 'Çok Oyunculu Ücretsiz Demo Sürümünü Hazırla',
+    task: 'Çok oyunculu demoyu hazırla',
     description: 'En az 2-4 arkadaşın birlikte girip 15-20 dakika kahkaha atabileceği stabil bir demo derlemesi oluştur.',
     isDone: false,
     priority: 'Kritik',
@@ -98,7 +98,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-6',
     phase: '3 Ay Önce',
-    task: 'Basın Kiti (Press Kit) Hazırla',
+    task: 'Basın kitini hazırla',
     description: 'Google Drive veya web sitesinde yüksek çözünürlüklü logolar, ekran görüntüleri, gifler ve bilgi bülteni oluştur.',
     isDone: false,
     priority: 'Önemli',
@@ -118,7 +118,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-7',
     phase: '1 Ay Önce',
-    task: 'Yayıncılara ve İçerik Üreticilerine 4-Pack Key Dağıtımı',
+    task: 'Yayıncılara dörder key gönder',
     description: 'Twitch ve YouTube\'daki co-op yayıncılarına kişiselleştirilmiş e-postalarla 4\'er adet Steam Key gönder.',
     isDone: false,
     priority: 'Kritik',
@@ -136,7 +136,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-8',
     phase: '1 Ay Önce',
-    task: 'Çıkış Tarihi Çakışma Kontrolü Yap',
+    task: 'Çıkış tarihinin çakışmadığını kontrol et',
     description: 'Radar ekranından aynı hafta çıkacak büyük bir Friendslop/Co-op oyunu olup olmadığını kontrol et.',
     isDone: false,
     priority: 'Kritik',
@@ -154,7 +154,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-9',
     phase: '1 Ay Önce',
-    task: 'Lansman İndirimi Oranını Belirle (%10 - %15)',
+    task: 'Çıkış indirimini belirle (%10–15)',
     description: 'Steam lansman indirimi ilk 7-14 gün için hem algoritmayı tetikler hem de arkadaş gruplarına toplu alım yaptırır.',
     isDone: false,
     priority: 'Önemli',
@@ -174,7 +174,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-10',
     phase: 'Çıkış Haftası',
-    task: 'Reddit Lansman Gönderisini Paylaş',
+    task: 'Reddit gönderisini paylaş',
     description: 'r/IndieGaming ve r/coopgaming üzerinde hikaye formatında komik oynanış klibiyle çıkış postu at ve yorumları yanıtla.',
     isDone: false,
     priority: 'Kritik',
@@ -192,7 +192,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-11',
     phase: 'Çıkış Haftası',
-    task: 'Discord ve TikTok Taarruzu',
+    task: 'Discord ve TikTok\'ta duyur',
     description: 'Discord sunucusunda @everyone duyurusu geç, TikTok\'ta hazırlanan en iyi 3 klibi peş peşe yayınla.',
     isDone: false,
     priority: 'Kritik',
@@ -212,7 +212,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-12',
     phase: 'Çıkış Sonrası',
-    task: 'İlk 24 Saat İçinde Acil Hata Düzeltme (Hotfix) Güncellemesi',
+    task: 'İlk 24 saatte acil hataları düzelt',
     description: 'Multiplayer bağlantı kopmaları veya çökme sorunlarını ilk 24 saatte çözmek olumsuz incelemeleri engeller.',
     isDone: false,
     priority: 'Kritik',
@@ -230,7 +230,7 @@ export const initialChecklist: ChecklistItem[] = [
   {
     id: 'chk-13',
     phase: 'Çıkış Sonrası',
-    task: 'Topluluğun İstediği İlk İçerik Yol Haritasını (Roadmap) Açıkla',
+    task: 'Sıradaki içerikleri açıkla',
     description: 'Yeni harita, yeni canavar veya yeni komik eşya takvimini paylaşarak oyunun terk edilmediğini göster.',
     isDone: false,
     priority: 'Önemli',
@@ -246,3 +246,12 @@ export const initialChecklist: ChecklistItem[] = [
     },
   },
 ];
+
+const stockById = new Map(initialChecklist.map((item) => [item.id, item]));
+
+/** Kayıtlı listedeki hazır görevlerin metnini günceller; işaretlere ve elle eklenen görevlere dokunmaz. */
+export const refreshChecklist = (saved: ChecklistItem[]): ChecklistItem[] =>
+  saved.map((item) => {
+    const current = stockById.get(item.id);
+    return current ? { ...current, isDone: item.isDone } : item;
+  });

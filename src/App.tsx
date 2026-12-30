@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { marketingChannels } from './data/marketingChannels';
 import { pitchTemplates } from './data/pitchTemplates';
-import { steamFestivals } from './data/steamFestivals';
 import { signOut } from './lib/auth';
-import { getReleaseTiming } from './lib/releaseTiming';
 
 import { Navbar, type ActiveTab } from './components/Navbar';
 import { RadarSection } from './components/RadarSection';
@@ -62,21 +60,11 @@ function App() {
     return <AuthGate isCheckingSession={!ready} onContinueAsGuest={() => setGuest(true)} />;
   }
 
-  const criticalCollisionsCount = doc.competitors.filter((comp) => getReleaseTiming(comp, doc.targetDate).isRisky).length;
-
-  const totalTasks = doc.checklist.length;
-  const completedTasks = doc.checklist.filter((item) => item.isDone).length;
-  const checklistProgress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
   return (
-    <div className="clean-app">
+    <div className="app">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        criticalCollisionsCount={criticalCollisionsCount}
-        checklistProgress={checklistProgress}
-        syncStatus={syncStatus}
-        openCloudModal={() => setIsCloudModalOpen(true)}
         activeTeam={activeTeam}
         onlineCount={workspace.onlineUsers.length}
         openTeamModal={() => setIsTeamModalOpen(true)}
@@ -85,11 +73,11 @@ function App() {
         openChangePassword={user ? () => setIsPasswordModalOpen(true) : undefined}
       />
 
-      <main className="clean-main">
+      <main className="page">
         {workspace.notice && (
           <div className="app-notice" role="status">
             <span>{workspace.notice}</span>
-            <button type="button" className="clean-btn secondary btn-xs" onClick={workspace.dismissNotice}>
+            <button type="button" className="link" onClick={workspace.dismissNotice}>
               Tamam
             </button>
           </div>
@@ -112,9 +100,7 @@ function App() {
             setCompetitors={workspace.setCompetitors}
             targetDate={doc.targetDate}
             setTargetDate={workspace.setTargetDate}
-            teamName={doc.teamName}
             myGameTitle={doc.myGameTitle}
-            onSaveTeamAndGame={workspace.saveTeamInfo}
             onOpenTeamModal={() => setIsTeamModalOpen(true)}
           />
         )}
@@ -132,7 +118,7 @@ function App() {
           />
         )}
 
-        {!isLoadingTeam && activeTab === 'guide' && <GuideSection festivals={steamFestivals} targetDate={doc.targetDate} />}
+        {!isLoadingTeam && activeTab === 'guide' && <GuideSection targetDate={doc.targetDate} />}
 
         {!isLoadingTeam && activeTab === 'report' && (
           <ReportExportSection
@@ -145,37 +131,38 @@ function App() {
             setCompetitors={workspace.setCompetitors}
             checklist={doc.checklist}
             setChecklist={workspace.setChecklist}
-            criticalCollisionsCount={criticalCollisionsCount}
-            checklistProgress={checklistProgress}
           />
         )}
       </main>
 
-      <footer className="clean-footer">
-        <div className="footer-inner">
-          <span>
-            {activeTeam.teamName} · {activeTeam.gameTitle}
-          </span>
-          <span className="footer-mute">
-            {syncStatus === 'synced' && 'Ekiple paylaşılıyor'}
-            {syncStatus === 'local' && 'Yalnızca bu cihazda kayıtlı'}
-            {syncStatus === 'error' && 'Buluta ulaşılamıyor, bu cihazda kayıtlı'}
-            {(syncStatus === 'syncing' || syncStatus === 'connecting') && 'Buluta kaydediliyor'}
-          </span>
-        </div>
+      <footer className="foot no-print">
+        <span>
+          {activeTeam.teamName} · {activeTeam.gameTitle}
+        </span>
+        <button
+          type="button"
+          className={syncStatus === 'error' ? 'quiet warn' : 'quiet'}
+          onClick={() => setIsCloudModalOpen(true)}
+        >
+          {syncStatus === 'synced' && 'Ekiple paylaşılıyor'}
+          {syncStatus === 'local' && 'Yalnızca bu cihazda kayıtlı'}
+          {syncStatus === 'error' && 'Buluta ulaşılamıyor, bu cihazda kayıtlı'}
+          {(syncStatus === 'syncing' || syncStatus === 'connecting') && 'Buluta kaydediliyor'}
+        </button>
       </footer>
 
-      <CloudSyncModal
-        isOpen={isCloudModalOpen}
-        onClose={() => setIsCloudModalOpen(false)}
-        syncStatus={syncStatus}
-        isSignedIn={!!user}
-        lastSyncedAt={workspace.lastSyncedAt}
-        errorMessage={workspace.errorMessage}
-        isPaused={workspace.isPaused}
-        onTogglePause={workspace.togglePause}
-        onRefresh={workspace.refresh}
-      />
+      {isCloudModalOpen && (
+        <CloudSyncModal
+          onClose={() => setIsCloudModalOpen(false)}
+          syncStatus={syncStatus}
+          isSignedIn={!!user}
+          lastSyncedAt={workspace.lastSyncedAt}
+          errorMessage={workspace.errorMessage}
+          isPaused={workspace.isPaused}
+          onTogglePause={workspace.togglePause}
+          onRefresh={workspace.refresh}
+        />
+      )}
 
       {isTeamModalOpen && (
         <TeamManagementModal
